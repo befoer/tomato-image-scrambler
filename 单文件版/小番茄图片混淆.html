@@ -3620,6 +3620,8 @@ output{font:13px Consolas,monospace;color:var(--fg)}
 .card[inert]{cursor:progress}
 @media(max-width:960px){.bottom{align-items:stretch;flex-direction:column}.actions{justify-content:flex-end}.tools{gap:12px}.micro{display:none}}
 @media(max-width:700px){.card{padding:16px 0}.brand svg{width:36px}.tag{display:none}header{margin-bottom:14px}.grid{gap:8px}article{padding:6px;border-radius:11px}.top{flex-direction:column;padding:6px 0 8px;gap:8px}.top .row{gap:5px}h2{font-size:14px}.top button{min-height:30px;width:100%}.index{font-size:10px;padding:3px 4px}.well{height:46vw}#display-img,#full-img{max-height:46vw}.sprite{width:76px;height:66px;margin-bottom:0}.sprite svg{width:58px}.empty b{font-size:13px}.empty,.caption{font-size:11px}.caption{padding:8px 2px}.settings-panel{padding:12px}.settings{gap:10px}.settings strong{width:100%;border:0}.settings label{flex-wrap:wrap}.tools{padding:12px 0}.auto{width:100%}.auto label{padding:0 4px;flex:1}.actions{flex-wrap:wrap;gap:8px}.actions button{flex:1}#enc{width:100%;flex-basis:100%;order:-1}.bottom{gap:10px;margin-top:12px}.group{gap:6px}.group button,.pick{padding:0 10px}}
+.github{font:700 14px Consolas,monospace;color:var(--fg);text-decoration:none;white-space:nowrap}.github:hover{color:var(--pink)}
+@media(max-width:480px){header .row{gap:5px}h1{font-size:17px}.github{font-size:12px}header{flex-wrap:wrap}}
 </style><script type="text/plain">MediaPipe Tasks Vision 0.10.14 (Apache-2.0), Google
 https://www.npmjs.com/package/@mediapipe/tasks-vision
 Face Landmarker float16/1
@@ -3899,12 +3901,12 @@ SOFTWARE.
 </script></head>
 <body><main class="card">
 <header><div class="brand"><svg aria-hidden="true" viewBox="-2 -1 20 18" shape-rendering="crispEdges"><rect x="6" y="0" width="1" height="1" fill="#88bd46"/><rect x="10" y="0" width="1" height="1" fill="#88bd46"/><rect x="3" y="1" width="1" height="1" fill="#88bd46"/><rect x="6" y="1" width="1" height="1" fill="#88bd46"/><rect x="7" y="1" width="1" height="1" fill="#88bd46"/><rect x="8" y="1" width="1" height="1" fill="#88bd46"/><rect x="9" y="1" width="1" height="1" fill="#88bd46"/><rect x="12" y="1" width="1" height="1" fill="#88bd46"/><rect x="4" y="2" width="1" height="1" fill="#88bd46"/><rect x="5" y="2" width="1" height="1" fill="#88bd46"/><rect x="6" y="2" width="1" height="1" fill="#88bd46"/><rect x="7" y="2" width="1" height="1" fill="#dbff66"/><rect x="8" y="2" width="1" height="1" fill="#88bd46"/><rect x="9" y="2" width="1" height="1" fill="#88bd46"/><rect x="10" y="2" width="1" height="1" fill="#88bd46"/><rect x="11" y="2" width="1" height="1" fill="#88bd46"/><rect x="3" y="3" width="1" height="1" fill="#ff594d"/><rect x="4" y="3" width="1" height="1" fill="#ff594d"/><rect x="5" y="3" width="1" height="1" fill="#88bd46"/><rect x="6" y="3" width="1" height="1" fill="#88bd46"/><rect x="7" y="3" width="1" height="1" fill="#ff594d"/><rect x="8" y="3" width="1" height="1" fill="#ff594d"/><rect x="9" y="3" width="1" height="1" fill="#88bd46"/><rect x="10" y="3" width="1" height="1" fill="#88bd46"/><rect x="11" y="3" width="1" height="1" fill="#ff594d"/><rect x="12" y="3" width="1" height="1" fill="#ff594d"/><rect x="2" y="4" width="1" height="1" fill="#ff594d"/><rect x="3" y="4" width="1" height="1" fill="#ff594d"/><rect x="4" y="4" width="1" height="1" fill="#ff594d"/><rect x="5" y="4" width="1" height="1" fill="#ff594d"/><rect x="6" y="4" width="1" height="1" fill="#ff594d"/><rect x="7" y="4" width="1" height="1" fill="#ff594d"/><rect x="8" y="4" width="1" height="1" fill="#ff594d"/><rect x="9" y="4" width="1" height="1" fill="#ff594d"/><rect x="10" y="4" width="1" height="1" fill="#ff594d"/><rect x="11" y="4" width="1" height="1" fill="#ff594d"/><rect x="12" y="4" width="1" height="1" fill="#ff594d"/><rect x="13" y="4" width="1" height="1" fill="#ff594d"/><rect x="1" y="5" width="1" height="1" fill="#ff594d"/><rect x="2" y="5" width="1" height="1" fill="#ffb591"/><rect x="3" y="5" width="1" height="1" fill="#ffb591"/><rect x="4" y="5" width="1" height="1" fill="#ff594d"/><rect x="5" y="5" width="1" height="1" fill="#ff594d"/><rect x="6" y="5" width="1" height="1" fill="#ff594d"/><rect x="7" y="5" width="1" height="1" fill="#ff594d"/><rect x="8" y="5" width="1" height="1" fill="#ff594d"/><rect x="9" y="5" width="1" height="1" fill="#ff594d"/><rect x="10" y="5" width="1" height="1" fill="#ff594d"/><rect x="11" y="5" width="1" height="1" fill="#ff594d"/><rect x="12" y="5" width="1" height="1" fill="#ff594d"/><rect x="13" y="5" width="1" height="1" fill="#ff594d"/><rect x="14" y="5" width="1" height="1" fill="#bd303d"/><rect x="1" y="6" width="1" height="1" fill="#ff594d"/><rect x="2" y="6" width="1" height="1" fill="#ffb591"/><rect x="3" y="6" width="1" height="1" fill="#ff594d"/><rect x="4" y="6" width="1" height="1" fill="#ff594d"/><rect x="5" y="6" width="1" height="1" fill="#ff594d"/><rect x="6" y="6" width="1" height="1" fill="#ff594d"/><rect x="7" y="6" width="1" height="1" fill="#ff594d"/><rect x="8" y="6" width="1" height="1" fill="#ff594d"/><rect x="9" y="6" width="1" height="1" fill="#ff594d"/><rect x="10" y="6" width="1" height="1" fill="#ff594d"/><rect x="11" y="6" width="1" height="1" fill="#ff594d"/><rect x="12" y="6" width="1" height="1" fill="#ff594d"/><rect x="13" y="6" width="1" height="1" fill="#ff594d"/><rect x="14" y="6" width="1" height="1" fill="#bd303d"/><rect x="0" y="7" width="1" height="1" fill="#ff594d"/><rect x="1" y="7" width="1" height="1" fill="#ff594d"/><rect x="2" y="7" width="1" height="1" fill="#ff594d"/><rect x="3" y="7" width="1" height="1" fill="#ff594d"/><rect x="4" y="7" width="1" height="1" fill="#fff4d8"/><rect x="5" y="7" width="1" height="1" fill="#ff594d"/><rect x="6" y="7" width="1" height="1" fill="#ff594d"/><rect x="7" y="7" width="1" height="1" fill="#ff594d"/><rect x="8" y="7" width="1" height="1" fill="#ff594d"/><rect x="9" y="7" width="1" height="1" fill="#ff594d"/><rect x="10" y="7" width="1" height="1" fill="#ff594d"/><rect x="11" y="7" width="1" height="1" fill="#fff4d8"/><rect x="12" y="7" width="1" height="1" fill="#ff594d"/><rect x="13" y="7" width="1" height="1" fill="#ff594d"/><rect x="14" y="7" width="1" height="1" fill="#ff594d"/><rect x="15" y="7" width="1" height="1" fill="#bd303d"/><rect x="0" y="8" width="1" height="1" fill="#ff594d"/><rect x="1" y="8" width="1" height="1" fill="#ff594d"/><rect x="2" y="8" width="1" height="1" fill="#ff594d"/><rect x="3" y="8" width="1" height="1" fill="#ff594d"/><rect x="4" y="8" width="1" height="1" fill="#fff4d8"/><rect x="5" y="8" width="1" height="1" fill="#fff4d8"/><rect x="6" y="8" width="1" height="1" fill="#fff4d8"/><rect x="7" y="8" width="1" height="1" fill="#fff4d8"/><rect x="8" y="8" width="1" height="1" fill="#fff4d8"/><rect x="9" y="8" width="1" height="1" fill="#fff4d8"/><rect x="10" y="8" width="1" height="1" fill="#fff4d8"/><rect x="11" y="8" width="1" height="1" fill="#fff4d8"/><rect x="12" y="8" width="1" height="1" fill="#ff594d"/><rect x="13" y="8" width="1" height="1" fill="#ff594d"/><rect x="14" y="8" width="1" height="1" fill="#ff594d"/><rect x="15" y="8" width="1" height="1" fill="#bd303d"/><rect x="0" y="9" width="1" height="1" fill="#ff594d"/><rect x="1" y="9" width="1" height="1" fill="#ff594d"/><rect x="2" y="9" width="1" height="1" fill="#ff594d"/><rect x="3" y="9" width="1" height="1" fill="#ff594d"/><rect x="4" y="9" width="1" height="1" fill="#fff4d8"/><rect x="5" y="9" width="1" height="1" fill="#271d28"/><rect x="6" y="9" width="1" height="1" fill="#fff4d8"/><rect x="7" y="9" width="1" height="1" fill="#fff4d8"/><rect x="8" y="9" width="1" height="1" fill="#fff4d8"/><rect x="9" y="9" width="1" height="1" fill="#271d28"/><rect x="10" y="9" width="1" height="1" fill="#fff4d8"/><rect x="11" y="9" width="1" height="1" fill="#fff4d8"/><rect x="12" y="9" width="1" height="1" fill="#ff594d"/><rect x="13" y="9" width="1" height="1" fill="#ff594d"/><rect x="14" y="9" width="1" height="1" fill="#bd303d"/><rect x="0" y="10" width="1" height="1" fill="#ff594d"/><rect x="1" y="10" width="1" height="1" fill="#ff594d"/><rect x="2" y="10" width="1" height="1" fill="#ff594d"/><rect x="3" y="10" width="1" height="1" fill="#ff594d"/><rect x="4" y="10" width="1" height="1" fill="#fff4d8"/><rect x="5" y="10" width="1" height="1" fill="#fff4d8"/><rect x="6" y="10" width="1" height="1" fill="#fff4d8"/><rect x="7" y="10" width="1" height="1" fill="#271d28"/><rect x="8" y="10" width="1" height="1" fill="#fff4d8"/><rect x="9" y="10" width="1" height="1" fill="#fff4d8"/><rect x="10" y="10" width="1" height="1" fill="#fff4d8"/><rect x="11" y="10" width="1" height="1" fill="#fff4d8"/><rect x="12" y="10" width="1" height="1" fill="#ff594d"/><rect x="13" y="10" width="1" height="1" fill="#ff594d"/><rect x="14" y="10" width="1" height="1" fill="#bd303d"/><rect x="15" y="10" width="1" height="1" fill="#bd303d"/><rect x="1" y="11" width="1" height="1" fill="#ff594d"/><rect x="2" y="11" width="1" height="1" fill="#ff594d"/><rect x="3" y="11" width="1" height="1" fill="#ff594d"/><rect x="4" y="11" width="1" height="1" fill="#ffa0a2"/><rect x="5" y="11" width="1" height="1" fill="#fff4d8"/><rect x="6" y="11" width="1" height="1" fill="#fff4d8"/><rect x="7" y="11" width="1" height="1" fill="#fff4d8"/><rect x="8" y="11" width="1" height="1" fill="#fff4d8"/><rect x="9" y="11" width="1" height="1" fill="#fff4d8"/><rect x="10" y="11" width="1" height="1" fill="#ffa0a2"/><rect x="11" y="11" width="1" height="1" fill="#fff4d8"/><rect x="12" y="11" width="1" height="1" fill="#ff594d"/><rect x="13" y="11" width="1" height="1" fill="#bd303d"/><rect x="14" y="11" width="1" height="1" fill="#bd303d"/><rect x="1" y="12" width="1" height="1" fill="#ff594d"/><rect x="2" y="12" width="1" height="1" fill="#bd303d"/><rect x="3" y="12" width="1" height="1" fill="#ff594d"/><rect x="4" y="12" width="1" height="1" fill="#ff594d"/><rect x="5" y="12" width="1" height="1" fill="#ff594d"/><rect x="6" y="12" width="1" height="1" fill="#ff594d"/><rect x="7" y="12" width="1" height="1" fill="#ff594d"/><rect x="8" y="12" width="1" height="1" fill="#ff594d"/><rect x="9" y="12" width="1" height="1" fill="#ff594d"/><rect x="10" y="12" width="1" height="1" fill="#ff594d"/><rect x="11" y="12" width="1" height="1" fill="#ff594d"/><rect x="12" y="12" width="1" height="1" fill="#ff594d"/><rect x="13" y="12" width="1" height="1" fill="#bd303d"/><rect x="14" y="12" width="1" height="1" fill="#bd303d"/><rect x="2" y="13" width="1" height="1" fill="#ff594d"/><rect x="3" y="13" width="1" height="1" fill="#bd303d"/><rect x="4" y="13" width="1" height="1" fill="#bd303d"/><rect x="5" y="13" width="1" height="1" fill="#ff594d"/><rect x="6" y="13" width="1" height="1" fill="#ff594d"/><rect x="7" y="13" width="1" height="1" fill="#ff594d"/><rect x="8" y="13" width="1" height="1" fill="#ff594d"/><rect x="9" y="13" width="1" height="1" fill="#ff594d"/><rect x="10" y="13" width="1" height="1" fill="#ff594d"/><rect x="11" y="13" width="1" height="1" fill="#bd303d"/><rect x="12" y="13" width="1" height="1" fill="#bd303d"/><rect x="13" y="13" width="1" height="1" fill="#bd303d"/><rect x="4" y="14" width="1" height="1" fill="#bd303d"/><rect x="5" y="14" width="1" height="1" fill="#bd303d"/><rect x="6" y="14" width="1" height="1" fill="#bd303d"/><rect x="7" y="14" width="1" height="1" fill="#bd303d"/><rect x="8" y="14" width="1" height="1" fill="#bd303d"/><rect x="9" y="14" width="1" height="1" fill="#bd303d"/><rect x="10" y="14" width="1" height="1" fill="#bd303d"/><rect x="11" y="14" width="1" height="1" fill="#bd303d"/></svg><h1>烧猫的小番茄图片混淆</h1></div>
-<div class="row"><span class="tag">本地处理 · OFFLINE</span><button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg></button></div></header>
+<div class="row"><span class="tag">本地处理 · OFFLINE</span><a class="github" href="https://github.com/befoer/tomato-image-scrambler" target="_blank" rel="noopener noreferrer">GitHub ↗</a><button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg></button></div></header>
 <div id="img-container">
 <div class="tools"><div class="group"><label class="pick"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 16v5h16v-5M12 16V3m-6 6 6-6 6 6"/></svg>选择图片<input id="ipt" type="file" accept="image/*"></label>
 <button id="paste"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 5H4v16h16V5h-4M8 3h8v5H8zM8 13h8M8 17h5"/></svg>粘贴</button>
 <button id="re"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg>还原</button></div>
-<div class="auto"><input type="radio" id="auto-none" name="auto-action" value="none" checked><label for="auto-none">手动处理</label><input type="radio" id="auto-encrypt" name="auto-action" value="encrypt" ><label for="auto-encrypt">自动混淆</label><input type="radio" id="auto-decrypt" name="auto-action" value="decrypt" ><label for="auto-decrypt">自动解混淆</label></div></div>
+<div class="auto"><input type="radio" id="auto-none" name="auto-action" value="none"><label for="auto-none">手动处理</label><input type="radio" id="auto-encrypt" name="auto-action" value="encrypt" checked><label for="auto-encrypt">自动混淆</label><input type="radio" id="auto-decrypt" name="auto-action" value="decrypt" ><label for="auto-decrypt">自动解混淆</label></div></div>
 <div class="grid">
 <article><div class="top"><div class="row"><span class="index">01</span><h2>全图混淆</h2></div><button id="standard">↓ 保存全图</button></div>
 <div class="well"><img id="full-img" hidden alt="全图混淆结果"><button class="empty" id="left-empty"><span class="sprite"><svg aria-hidden="true" viewBox="-2 -1 20 18" shape-rendering="crispEdges"><rect x="4" y="1" width="1" height="1" fill="#88bd46"/><rect x="8" y="0" width="1" height="1" fill="#88bd46"/><rect x="1" y="0" width="1" height="1" fill="#88bd46"/><rect x="4" y="2" width="1" height="1" fill="#88bd46"/><rect x="5" y="2" width="1" height="1" fill="#88bd46"/><rect x="6" y="2" width="1" height="1" fill="#88bd46"/><rect x="7" y="1" width="1" height="1" fill="#88bd46"/><rect x="10" y="0" width="1" height="1" fill="#88bd46"/><rect x="2" y="1" width="1" height="1" fill="#88bd46"/><rect x="3" y="1" width="1" height="1" fill="#88bd46"/><rect x="4" y="3" width="1" height="1" fill="#88bd46"/><rect x="5" y="3" width="1" height="1" fill="#dbff66"/><rect x="6" y="3" width="1" height="1" fill="#88bd46"/><rect x="7" y="2" width="1" height="1" fill="#88bd46"/><rect x="8" y="2" width="1" height="1" fill="#88bd46"/><rect x="9" y="2" width="1" height="1" fill="#88bd46"/><rect x="4" y="2" width="1" height="1" fill="#ff594d"/><rect x="5" y="2" width="1" height="1" fill="#ff594d"/><rect x="6" y="2" width="1" height="1" fill="#88bd46"/><rect x="7" y="4" width="1" height="1" fill="#88bd46"/><rect x="8" y="4" width="1" height="1" fill="#ff594d"/><rect x="9" y="4" width="1" height="1" fill="#ff594d"/><rect x="10" y="3" width="1" height="1" fill="#88bd46"/><rect x="11" y="3" width="1" height="1" fill="#88bd46"/><rect x="12" y="3" width="1" height="1" fill="#ff594d"/><rect x="13" y="2" width="1" height="1" fill="#ff594d"/><rect x="3" y="5" width="1" height="1" fill="#ff594d"/><rect x="4" y="3" width="1" height="1" fill="#ff594d"/><rect x="5" y="3" width="1" height="1" fill="#ff594d"/><rect x="6" y="3" width="1" height="1" fill="#ff594d"/><rect x="7" y="5" width="1" height="1" fill="#ff594d"/><rect x="8" y="5" width="1" height="1" fill="#ff594d"/><rect x="9" y="5" width="1" height="1" fill="#ff594d"/><rect x="10" y="4" width="1" height="1" fill="#ff594d"/><rect x="11" y="4" width="1" height="1" fill="#ff594d"/><rect x="12" y="4" width="1" height="1" fill="#ff594d"/><rect x="13" y="3" width="1" height="1" fill="#ff594d"/><rect x="14" y="3" width="1" height="1" fill="#ff594d"/><rect x="2" y="6" width="1" height="1" fill="#ff594d"/><rect x="3" y="6" width="1" height="1" fill="#ffb591"/><rect x="4" y="4" width="1" height="1" fill="#ffb591"/><rect x="5" y="4" width="1" height="1" fill="#ff594d"/><rect x="6" y="4" width="1" height="1" fill="#ff594d"/><rect x="7" y="6" width="1" height="1" fill="#ff594d"/><rect x="8" y="6" width="1" height="1" fill="#ff594d"/><rect x="9" y="6" width="1" height="1" fill="#ff594d"/><rect x="10" y="5" width="1" height="1" fill="#ff594d"/><rect x="11" y="5" width="1" height="1" fill="#ff594d"/><rect x="12" y="5" width="1" height="1" fill="#ff594d"/><rect x="13" y="4" width="1" height="1" fill="#ff594d"/><rect x="14" y="4" width="1" height="1" fill="#ff594d"/><rect x="15" y="4" width="1" height="1" fill="#bd303d"/><rect x="0" y="7" width="1" height="1" fill="#ff594d"/><rect x="1" y="7" width="1" height="1" fill="#ffb591"/><rect x="2" y="5" width="1" height="1" fill="#ff594d"/><rect x="3" y="5" width="1" height="1" fill="#ff594d"/><rect x="4" y="5" width="1" height="1" fill="#ff594d"/><rect x="5" y="7" width="1" height="1" fill="#ff594d"/><rect x="6" y="7" width="1" height="1" fill="#ff594d"/><rect x="7" y="7" width="1" height="1" fill="#ff594d"/><rect x="8" y="6" width="1" height="1" fill="#ff594d"/><rect x="9" y="6" width="1" height="1" fill="#ff594d"/><rect x="10" y="6" width="1" height="1" fill="#ff594d"/><rect x="11" y="5" width="1" height="1" fill="#ff594d"/><rect x="12" y="5" width="1" height="1" fill="#ff594d"/><rect x="13" y="5" width="1" height="1" fill="#bd303d"/><rect x="-1" y="8" width="1" height="1" fill="#ff594d"/><rect x="0" y="8" width="1" height="1" fill="#ff594d"/><rect x="1" y="8" width="1" height="1" fill="#ff594d"/><rect x="2" y="6" width="1" height="1" fill="#ff594d"/><rect x="3" y="6" width="1" height="1" fill="#fff4d8"/><rect x="4" y="6" width="1" height="1" fill="#ff594d"/><rect x="5" y="8" width="1" height="1" fill="#ff594d"/><rect x="6" y="8" width="1" height="1" fill="#ff594d"/><rect x="7" y="8" width="1" height="1" fill="#ff594d"/><rect x="8" y="7" width="1" height="1" fill="#ff594d"/><rect x="9" y="7" width="1" height="1" fill="#ff594d"/><rect x="10" y="7" width="1" height="1" fill="#fff4d8"/><rect x="11" y="6" width="1" height="1" fill="#ff594d"/><rect x="12" y="6" width="1" height="1" fill="#ff594d"/><rect x="13" y="6" width="1" height="1" fill="#ff594d"/><rect x="14" y="8" width="1" height="1" fill="#bd303d"/><rect x="-1" y="9" width="1" height="1" fill="#ff594d"/><rect x="0" y="9" width="1" height="1" fill="#ff594d"/><rect x="1" y="9" width="1" height="1" fill="#ff594d"/><rect x="2" y="7" width="1" height="1" fill="#ff594d"/><rect x="3" y="7" width="1" height="1" fill="#fff4d8"/><rect x="4" y="7" width="1" height="1" fill="#fff4d8"/><rect x="5" y="9" width="1" height="1" fill="#fff4d8"/><rect x="6" y="9" width="1" height="1" fill="#fff4d8"/><rect x="7" y="9" width="1" height="1" fill="#fff4d8"/><rect x="8" y="8" width="1" height="1" fill="#fff4d8"/><rect x="9" y="8" width="1" height="1" fill="#fff4d8"/><rect x="10" y="8" width="1" height="1" fill="#fff4d8"/><rect x="11" y="7" width="1" height="1" fill="#ff594d"/><rect x="12" y="7" width="1" height="1" fill="#ff594d"/><rect x="13" y="7" width="1" height="1" fill="#ff594d"/><rect x="14" y="9" width="1" height="1" fill="#bd303d"/><rect x="2" y="10" width="1" height="1" fill="#ff594d"/><rect x="3" y="10" width="1" height="1" fill="#ff594d"/><rect x="4" y="10" width="1" height="1" fill="#ff594d"/><rect x="5" y="8" width="1" height="1" fill="#ff594d"/><rect x="6" y="8" width="1" height="1" fill="#fff4d8"/><rect x="7" y="8" width="1" height="1" fill="#271d28"/><rect x="8" y="10" width="1" height="1" fill="#fff4d8"/><rect x="9" y="10" width="1" height="1" fill="#fff4d8"/><rect x="10" y="10" width="1" height="1" fill="#fff4d8"/><rect x="11" y="9" width="1" height="1" fill="#271d28"/><rect x="12" y="9" width="1" height="1" fill="#fff4d8"/><rect x="13" y="9" width="1" height="1" fill="#fff4d8"/><rect x="14" y="8" width="1" height="1" fill="#ff594d"/><rect x="15" y="8" width="1" height="1" fill="#ff594d"/><rect x="16" y="8" width="1" height="1" fill="#bd303d"/><rect x="2" y="11" width="1" height="1" fill="#ff594d"/><rect x="3" y="11" width="1" height="1" fill="#ff594d"/><rect x="4" y="11" width="1" height="1" fill="#ff594d"/><rect x="5" y="9" width="1" height="1" fill="#ff594d"/><rect x="6" y="9" width="1" height="1" fill="#fff4d8"/><rect x="7" y="9" width="1" height="1" fill="#fff4d8"/><rect x="8" y="11" width="1" height="1" fill="#fff4d8"/><rect x="9" y="11" width="1" height="1" fill="#271d28"/><rect x="10" y="11" width="1" height="1" fill="#fff4d8"/><rect x="11" y="10" width="1" height="1" fill="#fff4d8"/><rect x="12" y="10" width="1" height="1" fill="#fff4d8"/><rect x="13" y="10" width="1" height="1" fill="#fff4d8"/><rect x="14" y="9" width="1" height="1" fill="#ff594d"/><rect x="15" y="9" width="1" height="1" fill="#ff594d"/><rect x="16" y="9" width="1" height="1" fill="#bd303d"/><rect x="17" y="11" width="1" height="1" fill="#bd303d"/><rect x="3" y="12" width="1" height="1" fill="#ff594d"/><rect x="4" y="12" width="1" height="1" fill="#ff594d"/><rect x="5" y="10" width="1" height="1" fill="#ff594d"/><rect x="6" y="10" width="1" height="1" fill="#ffa0a2"/><rect x="7" y="10" width="1" height="1" fill="#fff4d8"/><rect x="8" y="12" width="1" height="1" fill="#fff4d8"/><rect x="9" y="12" width="1" height="1" fill="#fff4d8"/><rect x="10" y="12" width="1" height="1" fill="#fff4d8"/><rect x="11" y="11" width="1" height="1" fill="#fff4d8"/><rect x="12" y="11" width="1" height="1" fill="#ffa0a2"/><rect x="13" y="11" width="1" height="1" fill="#fff4d8"/><rect x="14" y="10" width="1" height="1" fill="#ff594d"/><rect x="15" y="10" width="1" height="1" fill="#bd303d"/><rect x="16" y="10" width="1" height="1" fill="#bd303d"/><rect x="1" y="13" width="1" height="1" fill="#ff594d"/><rect x="2" y="13" width="1" height="1" fill="#bd303d"/><rect x="3" y="11" width="1" height="1" fill="#ff594d"/><rect x="4" y="11" width="1" height="1" fill="#ff594d"/><rect x="5" y="11" width="1" height="1" fill="#ff594d"/><rect x="6" y="13" width="1" height="1" fill="#ff594d"/><rect x="7" y="13" width="1" height="1" fill="#ff594d"/><rect x="8" y="13" width="1" height="1" fill="#ff594d"/><rect x="9" y="12" width="1" height="1" fill="#ff594d"/><rect x="10" y="12" width="1" height="1" fill="#ff594d"/><rect x="11" y="12" width="1" height="1" fill="#ff594d"/><rect x="12" y="11" width="1" height="1" fill="#ff594d"/><rect x="13" y="11" width="1" height="1" fill="#bd303d"/><rect x="14" y="11" width="1" height="1" fill="#bd303d"/><rect x="2" y="14" width="1" height="1" fill="#ff594d"/><rect x="3" y="12" width="1" height="1" fill="#bd303d"/><rect x="4" y="12" width="1" height="1" fill="#bd303d"/><rect x="5" y="12" width="1" height="1" fill="#ff594d"/><rect x="6" y="14" width="1" height="1" fill="#ff594d"/><rect x="7" y="14" width="1" height="1" fill="#ff594d"/><rect x="8" y="14" width="1" height="1" fill="#ff594d"/><rect x="9" y="13" width="1" height="1" fill="#ff594d"/><rect x="10" y="13" width="1" height="1" fill="#ff594d"/><rect x="11" y="13" width="1" height="1" fill="#bd303d"/><rect x="12" y="12" width="1" height="1" fill="#bd303d"/><rect x="13" y="12" width="1" height="1" fill="#bd303d"/><rect x="4" y="13" width="1" height="1" fill="#bd303d"/><rect x="5" y="13" width="1" height="1" fill="#bd303d"/><rect x="6" y="15" width="1" height="1" fill="#bd303d"/><rect x="7" y="15" width="1" height="1" fill="#bd303d"/><rect x="8" y="15" width="1" height="1" fill="#bd303d"/><rect x="9" y="14" width="1" height="1" fill="#bd303d"/><rect x="10" y="14" width="1" height="1" fill="#bd303d"/><rect x="11" y="14" width="1" height="1" fill="#bd303d"/></svg></span><b>选择或拖入图片</b>也可按 Ctrl + V 粘贴</button></div>
@@ -4284,15 +4286,31 @@ const key = 'TomatoRegions'
 const effect=el('effect')
 const marking=()=>effect.value!=='off'
 
-let pair=null
+let pair=null, source=null, scheduled
+function queuePreview(){
+    clearTimeout(scheduled)
+    if(!source || (!pair && (saved || result))) return
+    el('save').disabled=true
+    hint('正在更新预览…')
+    scheduled=setTimeout(()=>run(async()=>{
+        if(mode.value!=='all' && !regions().length){
+            const keepFaces=faces, keepBoxes=boxes
+            if(pair) await display(original,null,false)
+            faces=keepFaces; boxes=keepBoxes
+            return refresh()
+        }
+        await transform(false)
+    }),160)
+}
 let original, current, saved, detector, busy = false, result = false
 let faces = [], boxes = [], start, draft
 const faceMode = () => mode.value==='outside'
-const editing = () => current && !saved && !result && mode.value !== 'all'
+const editing = () => current && (pair || (!saved && !result)) && mode.value !== 'all'
 const hint = msg => el('hint').textContent = msg
 
 async function run(task) {
     if (busy) return
+    clearTimeout(scheduled)
     busy = true
     hint('正在本地处理…')
     document.querySelector('.card').inert = true
@@ -4323,6 +4341,7 @@ function refresh(message) {
     el('preview-status').textContent=pair?summary:result?'已解混淆':saved?'已加载混淆图':current?'选区预览 · '+summary:'效果可调 · 仅影响右图'
     el('save').textContent=pair?'↓ 保存预览图':result?'↓ 保存结果':'↓ 保存预览图'
     el('enc').textContent='生成两张图'
+    el('enc').hidden=!!pair || !el('auto-none').checked
     for (const id of ['detect','scaleBox','engine','fadeBox']) el(id).hidden = !edit || !faceMode()
     for (const id of ['undo','clear']) el(id).hidden = !edit
     el('fadeValue').value=el('fade').value+'%'
@@ -4335,7 +4354,8 @@ function refresh(message) {
     el('amount').value=el('strength').value
     el('dec').textContent=pair?'解开全图混淆':'解混淆'
     overlay.hidden = !edit
-    if (edit) {
+    if(edit && pair && !draft) overlay.getContext('2d').clearRect(0,0,overlay.width,overlay.height)
+    if (edit && (!pair || draft)) {
         const w = overlay.width = img.naturalWidth, h = overlay.height = img.naturalHeight
         const ctx = overlay.getContext('2d')
         if(faceMode() && faces.length){
@@ -4422,7 +4442,7 @@ async function detectContours() {
     try {
         detector ??= await loadDetector()
         const oval = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109]
-        faces = detector.detect(img).faceLandmarks.map(face=>oval.map(i=>[
+        faces = detector.detect(source).faceLandmarks.map(face=>oval.map(i=>[
             Math.round(face[i].x*img.naturalWidth), Math.round(face[i].y*img.naturalHeight)
         ]))
     } catch(e) {
@@ -4450,7 +4470,8 @@ async function display(blob, info, processed, outputs=null) {
     current = blob
     saved = info
     result = processed
-    faces = []; boxes = []; start = draft = null
+    if(!outputs){ faces = []; boxes = [] }
+    start = draft = null
     img.style.display = 'block'
     emptyState.style.display = 'none'
     imgContainer.classList.add('has-image')
@@ -4464,6 +4485,9 @@ function openFile(file, restore=false) {
         delete metadata[key]
         await display(file,info === undefined ? null : {raw:info},false)
         original = file
+        source=new Image()
+        source.src=img.src
+        await source.decode()
         originalPngMetadata = metadata
         img.exifdata = null
         originalExifData = originalImageFormat === 'jpeg' && file.type === 'image/jpeg' ? await extractExifData(img) : null
@@ -4519,9 +4543,10 @@ async function transform(reverse) {
     const canvas=document.createElement('canvas')
     canvas.width=w; canvas.height=h
     const ctx=canvas.getContext('2d')
-    ctx.drawImage(img,0,0)
+    ctx.drawImage(reverse?img:source,0,0)
     const data=ctx.getImageData(0,0,w,h)
     const output=new Uint32Array(data.data.buffer), input=output.slice()
+    if(!reverse && pair && marking()) return display(await applyMark(),null,true,{standard:pair.standard,marked:true})
     const order=gilbert2d(w,h)
     let count=order.length
     const dual=info && info.outside && (!reverse || info.patch!==undefined)
@@ -4532,7 +4557,7 @@ async function transform(reverse) {
         const shift=Math.round((Math.sqrt(5)-1)/2*count)
         for(let i=0;i<count;i++) output[order[(i+shift)%count]]=input[order[i]]
         ctx.putImageData(data,0,0)
-        const standard=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
+        const standard=pair?.standard || await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
         if(!standard) throw Error('标准图生成失败')
         outputs={standard,marked:marking()}
         if(marking()) return display(await applyMark(),null,true,outputs)
@@ -4647,31 +4672,29 @@ try{
     if(['none','encrypt','decrypt'].includes(prefs.action)) el('auto-'+prefs.action).checked=true
 }catch{}
 document.querySelector('.settings-panel').addEventListener('change',remember)
-document.querySelector('.auto').addEventListener('change',remember)
+document.querySelector('.auto').addEventListener('change',()=>{remember();refresh();if(el('auto-encrypt').checked) queuePreview()})
 el('left-empty').onclick=el('empty-state').onclick=()=>el('ipt').click()
 try{document.documentElement.classList.toggle('light',localStorage.getItem('tomato.theme')==='light')}catch{}
 el('theme').onclick=()=>{
     const light=document.documentElement.classList.toggle('light')
     try{localStorage.setItem('tomato.theme',light?'light':'dark')}catch{}
 }
-effect.onchange=()=>{
-    if(pair) return openFile(original,true)
+effect.onchange=()=>{refresh();queuePreview()}
+el('strength').oninput=()=>{el('amount').value=el('strength').value;queuePreview()}
+mode.onchange=()=>run(async()=>{
+    boxes=[];faces=[]
+    if(editing() && faceMode()) await detectFaces()
     refresh()
+    queuePreview()
+})
+el('engine').onchange=el('detect').onclick=()=>run(async()=>{await detectFaces();refresh();queuePreview()})
+el('fade').oninput=size.oninput=()=>{
+    el('percent').value=size.value+'%'
+    el('fadeValue').value=el('fade').value+'%'
+    queuePreview()
 }
-el('strength').oninput=()=>el('amount').value=el('strength').value
-el('strength').onchange=()=>{if(pair) openFile(original,true)}
-mode.onchange=()=>{
-    if(pair) return openFile(original,true)
-    return run(async()=>{
-        boxes=[];faces=[]
-        if(editing() && faceMode()) await detectFaces()
-        refresh()
-    })
-}
-el('engine').onchange=el('detect').onclick=()=>run(async()=>{await detectFaces();refresh()})
-el('fade').oninput=size.oninput=()=>refresh()
-el('undo').onclick=()=>{if(boxes.length)boxes.pop();else faces.pop();refresh()}
-el('clear').onclick=()=>{faces=[];boxes=[];refresh()}
+el('undo').onclick=()=>{if(boxes.length)boxes.pop();else faces.pop();refresh();queuePreview()}
+el('clear').onclick=()=>{faces=[];boxes=[];refresh();queuePreview()}
 function point(e) {
     const rect=overlay.getBoundingClientRect()
     const coord=(v,max)=>Math.round(Math.min(1,Math.max(0,v))*max)
@@ -4693,7 +4716,7 @@ overlay.onpointerup=e=>{
     overlay.onpointermove(e)
     if(draft[2].every((n,i)=>n!==start[i])) boxes.push(draft)
     start=draft=null
-    refresh()
+    refresh();queuePreview()
 }
 overlay.onpointercancel=()=>{start=draft=null;refresh()}
 refresh()
@@ -4737,7 +4760,7 @@ async function yoloFaces(){
     const ctx=canvas.getContext('2d')
     ctx.fillStyle='#727272'
     ctx.fillRect(0,0,n,n)
-    ctx.drawImage(img,dx,dy,w*scale,h*scale)
+    ctx.drawImage(source,dx,dy,w*scale,h*scale)
     const rgba=ctx.getImageData(0,0,n,n).data, data=new Float32Array(area*3)
     for(let i=0;i<area;i++) for(let c=0;c<3;c++) data[c*area+i]=rgba[i*4+c]/255
     const outputs=await session.run({images:new ort.Tensor('float32',data,[1,3,n,n])})
@@ -4812,7 +4835,7 @@ async function applyMark(){
     const canvas=document.createElement('canvas')
     canvas.width=w;canvas.height=h
     const ctx=canvas.getContext('2d')
-    ctx.drawImage(img,0,0)
+    ctx.drawImage(source,0,0)
     const originalPixels=ctx.getImageData(0,0,w,h)
     const data=ctx.getImageData(0,0,w,h)
     const rgba=data.data
@@ -4838,7 +4861,7 @@ async function applyMark(){
         // 扩展边缘，避免高斯模糊使图片四周变透明。
         for(const [sx,sw,dx,dw] of [[0,1,0,pad],[0,w,pad,w],[w-1,1,w+pad,pad]])
             for(const [sy,sh,dy,dh] of [[0,1,0,pad],[0,h,pad,h],[h-1,1,h+pad,pad]])
-                edge.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh)
+                edge.drawImage(source,sx,sy,sw,sh,dx,dy,dw,dh)
         ctx.clearRect(0,0,w,h)
         ctx.filter='blur('+radius/2+'px)'
         ctx.drawImage(padded,-pad,-pad)

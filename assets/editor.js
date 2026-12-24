@@ -5,15 +5,31 @@ const key = 'TomatoRegions'
 const effect=el('effect')
 const marking=()=>effect.value!=='off'
 
-let pair=null
+let pair=null, source=null, scheduled
+function queuePreview(){
+    clearTimeout(scheduled)
+    if(!source || (!pair && (saved || result))) return
+    el('save').disabled=true
+    hint('正在更新预览…')
+    scheduled=setTimeout(()=>run(async()=>{
+        if(mode.value!=='all' && !regions().length){
+            const keepFaces=faces, keepBoxes=boxes
+            if(pair) await display(original,null,false)
+            faces=keepFaces; boxes=keepBoxes
+            return refresh()
+        }
+        await transform(false)
+    }),160)
+}
 let original, current, saved, detector, busy = false, result = false
 let faces = [], boxes = [], start, draft
 const faceMode = () => mode.value==='outside'
-const editing = () => current && !saved && !result && mode.value !== 'all'
+const editing = () => current && (pair || (!saved && !result)) && mode.value !== 'all'
 const hint = msg => el('hint').textContent = msg
 
 async function run(task) {
     if (busy) return
+    clearTimeout(scheduled)
     busy = true
     hint('正在本地处理…')
     document.querySelector('.card').inert = true
@@ -44,6 +60,7 @@ function refresh(message) {
     el('preview-status').textContent=pair?summary:result?'已解混淆':saved?'已加载混淆图':current?'选区预览 · '+summary:'效果可调 · 仅影响右图'
     el('save').textContent=pair?'↓ 保存预览图':result?'↓ 保存结果':'↓ 保存预览图'
     el('enc').textContent='生成两张图'
+    el('enc').hidden=!!pair || !el('auto-none').checked
     for (const id of ['detect','scaleBox','engine','fadeBox']) el(id).hidden = !edit || !faceMode()
     for (const id of ['undo','clear']) el(id).hidden = !edit
     el('fadeValue').value=el('fade').value+'%'
@@ -56,7 +73,8 @@ function refresh(message) {
     el('amount').value=el('strength').value
     el('dec').textContent=pair?'解开全图混淆':'解混淆'
     overlay.hidden = !edit
-    if (edit) {
+    if(edit && pair && !draft) overlay.getContext('2d').clearRect(0,0,overlay.width,overlay.height)
+    if (edit && (!pair || draft)) {
         const w = overlay.width = img.naturalWidth, h = overlay.height = img.naturalHeight
         const ctx = overlay.getContext('2d')
         if(faceMode() && faces.length){
@@ -143,7 +161,7 @@ async function detectContours() {
     try {
         detector ??= await loadDetector()
         const oval = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109]
-        faces = detector.detect(img).faceLandmarks.map(face=>oval.map(i=>[
+        faces = detector.detect(source).faceLandmarks.map(face=>oval.map(i=>[
             Math.round(face[i].x*img.naturalWidth), Math.round(face[i].y*img.naturalHeight)
         ]))
     } catch(e) {
@@ -171,7 +189,8 @@ async function display(blob, info, processed, outputs=null) {
     current = blob
     saved = info
     result = processed
-    faces = []; boxes = []; start = draft = null
+    if(!outputs){ faces = []; boxes = [] }
+    start = draft = null
     img.style.display = 'block'
     emptyState.style.display = 'none'
     imgContainer.classList.add('has-image')
@@ -185,6 +204,9 @@ function openFile(file, restore=false) {
         delete metadata[key]
         await display(file,info === undefined ? null : {raw:info},false)
         original = file
+        source=new Image()
+        source.src=img.src
+        await source.decode()
         originalPngMetadata = metadata
         img.exifdata = null
         originalExifData = originalImageFormat === 'jpeg' && file.type === 'image/jpeg' ? await extractExifData(img) : null
@@ -240,9 +262,10 @@ async function transform(reverse) {
     const canvas=document.createElement('canvas')
     canvas.width=w; canvas.height=h
     const ctx=canvas.getContext('2d')
-    ctx.drawImage(img,0,0)
+    ctx.drawImage(reverse?img:source,0,0)
     const data=ctx.getImageData(0,0,w,h)
     const output=new Uint32Array(data.data.buffer), input=output.slice()
+    if(!reverse && pair && marking()) return display(await applyMark(),null,true,{standard:pair.standard,marked:true})
     const order=gilbert2d(w,h)
     let count=order.length
     const dual=info && info.outside && (!reverse || info.patch!==undefined)
@@ -253,7 +276,7 @@ async function transform(reverse) {
         const shift=Math.round((Math.sqrt(5)-1)/2*count)
         for(let i=0;i<count;i++) output[order[(i+shift)%count]]=input[order[i]]
         ctx.putImageData(data,0,0)
-        const standard=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
+        const standard=pair?.standard || await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
         if(!standard) throw Error('标准图生成失败')
         outputs={standard,marked:marking()}
         if(marking()) return display(await applyMark(),null,true,outputs)
@@ -368,31 +391,29 @@ try{
     if(['none','encrypt','decrypt'].includes(prefs.action)) el('auto-'+prefs.action).checked=true
 }catch{}
 document.querySelector('.settings-panel').addEventListener('change',remember)
-document.querySelector('.auto').addEventListener('change',remember)
+document.querySelector('.auto').addEventListener('change',()=>{remember();refresh();if(el('auto-encrypt').checked) queuePreview()})
 el('left-empty').onclick=el('empty-state').onclick=()=>el('ipt').click()
 try{document.documentElement.classList.toggle('light',localStorage.getItem('tomato.theme')==='light')}catch{}
 el('theme').onclick=()=>{
     const light=document.documentElement.classList.toggle('light')
     try{localStorage.setItem('tomato.theme',light?'light':'dark')}catch{}
 }
-effect.onchange=()=>{
-    if(pair) return openFile(original,true)
+effect.onchange=()=>{refresh();queuePreview()}
+el('strength').oninput=()=>{el('amount').value=el('strength').value;queuePreview()}
+mode.onchange=()=>run(async()=>{
+    boxes=[];faces=[]
+    if(editing() && faceMode()) await detectFaces()
     refresh()
+    queuePreview()
+})
+el('engine').onchange=el('detect').onclick=()=>run(async()=>{await detectFaces();refresh();queuePreview()})
+el('fade').oninput=size.oninput=()=>{
+    el('percent').value=size.value+'%'
+    el('fadeValue').value=el('fade').value+'%'
+    queuePreview()
 }
-el('strength').oninput=()=>el('amount').value=el('strength').value
-el('strength').onchange=()=>{if(pair) openFile(original,true)}
-mode.onchange=()=>{
-    if(pair) return openFile(original,true)
-    return run(async()=>{
-        boxes=[];faces=[]
-        if(editing() && faceMode()) await detectFaces()
-        refresh()
-    })
-}
-el('engine').onchange=el('detect').onclick=()=>run(async()=>{await detectFaces();refresh()})
-el('fade').oninput=size.oninput=()=>refresh()
-el('undo').onclick=()=>{if(boxes.length)boxes.pop();else faces.pop();refresh()}
-el('clear').onclick=()=>{faces=[];boxes=[];refresh()}
+el('undo').onclick=()=>{if(boxes.length)boxes.pop();else faces.pop();refresh();queuePreview()}
+el('clear').onclick=()=>{faces=[];boxes=[];refresh();queuePreview()}
 function point(e) {
     const rect=overlay.getBoundingClientRect()
     const coord=(v,max)=>Math.round(Math.min(1,Math.max(0,v))*max)
@@ -414,7 +435,7 @@ overlay.onpointerup=e=>{
     overlay.onpointermove(e)
     if(draft[2].every((n,i)=>n!==start[i])) boxes.push(draft)
     start=draft=null
-    refresh()
+    refresh();queuePreview()
 }
 overlay.onpointercancel=()=>{start=draft=null;refresh()}
 refresh()
@@ -458,7 +479,7 @@ async function yoloFaces(){
     const ctx=canvas.getContext('2d')
     ctx.fillStyle='#727272'
     ctx.fillRect(0,0,n,n)
-    ctx.drawImage(img,dx,dy,w*scale,h*scale)
+    ctx.drawImage(source,dx,dy,w*scale,h*scale)
     const rgba=ctx.getImageData(0,0,n,n).data, data=new Float32Array(area*3)
     for(let i=0;i<area;i++) for(let c=0;c<3;c++) data[c*area+i]=rgba[i*4+c]/255
     const outputs=await session.run({images:new ort.Tensor('float32',data,[1,3,n,n])})
@@ -533,7 +554,7 @@ async function applyMark(){
     const canvas=document.createElement('canvas')
     canvas.width=w;canvas.height=h
     const ctx=canvas.getContext('2d')
-    ctx.drawImage(img,0,0)
+    ctx.drawImage(source,0,0)
     const originalPixels=ctx.getImageData(0,0,w,h)
     const data=ctx.getImageData(0,0,w,h)
     const rgba=data.data
@@ -559,7 +580,7 @@ async function applyMark(){
         // 扩展边缘，避免高斯模糊使图片四周变透明。
         for(const [sx,sw,dx,dw] of [[0,1,0,pad],[0,w,pad,w],[w-1,1,w+pad,pad]])
             for(const [sy,sh,dy,dh] of [[0,1,0,pad],[0,h,pad,h],[h-1,1,h+pad,pad]])
-                edge.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh)
+                edge.drawImage(source,sx,sy,sw,sh,dx,dy,dw,dh)
         ctx.clearRect(0,0,w,h)
         ctx.filter='blur('+radius/2+'px)'
         ctx.drawImage(padded,-pad,-pad)

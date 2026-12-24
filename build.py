@@ -1,5 +1,6 @@
 from pathlib import Path
 s=Path('小番茄图片混淆.html').read_text('utf8')
+Path('index.html').write_text(s,'utf8')
 def read(name):
     return Path('assets',name).read_text('utf-8-sig').replace('</script','<\\/script')
 for name in ['exif.js','piexif.js','editor.js']:
