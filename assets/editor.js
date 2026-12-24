@@ -69,7 +69,7 @@ function refresh(message) {
     el('enc').disabled = !current || !!saved || !!pair || (edit && !regions().length)
     el('dec').hidden=!!pair || result
     el('dec').disabled = !current || result
-    el('inspect').hidden=pair?.loss==null
+    el('peek-tip').hidden=el('inspect').hidden=pair?.loss==null
     el('inspect').disabled=false
     el('save').disabled = !result
     el('re').disabled = !original
@@ -83,11 +83,18 @@ function refresh(message) {
         const ctx = overlay.getContext('2d')
         if(faceMode() && faces.length){
             const info=selection(w,h)
-            const mask=maskFor(info,w,h)
+            const soft=effect.value==='blur'
+            const alpha=soft?featherMask(info,w,h):null
+            const mask=soft?null:maskFor(info,w,h,effect.value==='pixel'?markRadius(w,h):0)
             const preview=ctx.createImageData(w,h)
             const pixels=new Uint32Array(preview.data.buffer)
             const purple=new Uint32Array(Uint8Array.of(105,64,226,98).buffer)[0]
-            for(let i=0;i<mask.length;i++) if(Boolean(mask[i])!==info.outside) pixels[i]=purple
+            for(let i=0;i<pixels.length;i++){
+                if(soft){
+                    pixels[i]=purple
+                    preview.data[i*4+3]=98*(1-alpha[i*4+3]/255)
+                }else if(Boolean(mask[i])!==info.outside) pixels[i]=purple
+            }
             ctx.putImageData(preview,0,0)
         } else {
             ctx.fillStyle = 'rgba(105,64,226,.37)'
@@ -223,8 +230,8 @@ function openFile(file, restore=false) {
 }
 
 // 用像素中心的扫描线交点生成选区，避免不同浏览器的抗锯齿差异。
-function maskFor(info,w,h) {
-    if (![1,2].includes(info.v) || info.w!==w || info.h!==h || typeof info.outside!=='boolean' ||
+function maskFor(info,w,h,block=0) {
+    if (![1,2,3].includes(info.v) || info.w!==w || info.h!==h || typeof info.outside!=='boolean' ||
         !Array.isArray(info.polys) || !info.polys.length || info.polys.length>110)
         throw Error('图片尺寸或选区记录有误，请使用原始 PNG 文件')
     const mask = new Uint8Array(w*h)
@@ -232,8 +239,8 @@ function maskFor(info,w,h) {
         if (!Array.isArray(points) || ![4,12,36].includes(points.length) ||
             !points.every(p=>Array.isArray(p) && p.length===2 && p.every(n=>Number.isInteger(n) && Math.abs(n)<=4*Math.max(w,h))))
             throw Error('选区坐标无效')
-        if(info.v===2 && points.length>4){
-            mosaicEdge(mask,points,w,h,info.fade)
+        if(info.v>=2 && points.length>4){
+            mosaicEdge(mask,points,w,h,info.fade,info.v,block)
             continue
         }
         const ys = points.map(p=>p[1])
@@ -341,7 +348,7 @@ el('enc').onclick=()=>run(()=>transform(false))
 el('dec').onclick=()=>{if(current && !result) run(()=>transform(true))}
 
 // 对导出的预览像素执行一次原版逆置换，不读取选区和修复数据。
-el('inspect').onclick=()=>{
+function renderComparison(){
     if(pair?.loss==null || busy) return
     const w=img.naturalWidth,h=img.naturalHeight
     function copy(id,image){
@@ -366,9 +373,51 @@ el('inspect').onclick=()=>{
     }
     ctx.putImageData(frame,0,0)
     el('difference').textContent='与原图相比，'+(changed*100/n).toFixed(2)+'% 的像素发生变化。未使用 PNG 修复数据，也未模拟平台压缩。'
+}
+const inspect=el('inspect'), peek=el('peek')
+let holdTimer, held=false, activePointer=null
+function endPeek(){
+    clearTimeout(holdTimer)
+    activePointer=null
+    if(peek.hidden) return
+    peek.hidden=true
+    peek.width=0
+    el('right-title').textContent='预览图'
+    for(const id of ['reference','distorted']) el(id).width=0
+}
+inspect.onpointerdown=e=>{
+    if(e.button!==0 || !e.isPrimary || busy) return
+    held=false
+    activePointer=e.pointerId
+    inspect.setPointerCapture(activePointer)
+    holdTimer=setTimeout(()=>{
+        if(activePointer===null || busy || pair?.loss==null) return
+        held=true
+        renderComparison()
+        const frame=el('distorted')
+        peek.width=Math.min(frame.width,Math.ceil(img.width*devicePixelRatio))
+        peek.height=Math.min(frame.height,Math.ceil(img.height*devicePixelRatio))
+        peek.getContext('2d').drawImage(frame,0,0,peek.width,peek.height)
+        peek.hidden=false
+        el('right-title').textContent='失真预览'
+    },250)
+}
+for(const name of ['pointerup','pointercancel','lostpointercapture']){
+    inspect.addEventListener(name,e=>{if(e.pointerId===activePointer) endPeek()})
+}
+window.addEventListener('blur',endPeek)
+inspect.oncontextmenu=e=>e.preventDefault()
+inspect.onclick=e=>{
+    if((held && e.detail!==0) || busy || pair?.loss==null) return
+    renderComparison()
     el('compare').showModal()
 }
-el('close-compare').onclick=()=>el('compare').close()
+const comparison=el('compare')
+comparison.addEventListener('click',event=>{
+    if(event.target!==comparison) return
+    const {left,right,top,bottom}=comparison.getBoundingClientRect()
+    if(event.clientX<left || event.clientX>right || event.clientY<top || event.clientY>bottom) comparison.close()
+})
 el('compare').onclose=()=>{
     for(const id of ['reference','distorted']) el(id).width=0
 }
@@ -450,13 +499,50 @@ function point(e) {
     const coord=(v,max)=>Math.round(Math.min(1,Math.max(0,v))*max)
     return [coord((e.clientX-rect.left)/rect.width,overlay.width),coord((e.clientY-rect.top)/rect.height,overlay.height)]
 }
+const viewer=el('viewer'), zoomArea=el('zoom-area'), large=el('large')
+function showLarge(target){
+    if(busy || viewer.open || !current) return
+    const caption=target.closest('figure')?.querySelector('figcaption')
+    el('viewer-name').textContent=caption?.textContent || (target===img?el('right-title').textContent:pair?'全图混淆':result?'解混淆前':'上传原图')
+    large.width=target.naturalWidth||target.width
+    large.height=target.naturalHeight||target.height
+    large.style.setProperty('--image-ratio',large.width/large.height)
+    large.getContext('2d').drawImage(target,0,0)
+    zoomArea.classList.remove('actual')
+    el('zoom-toggle').textContent='原始尺寸'
+    viewer.showModal()
+}
+function toggleZoom(event){
+    const rect=large.getBoundingClientRect()
+    const scale=Math.min(rect.width/large.width,rect.height/large.height)
+    const x=event.target===large?(event.clientX-rect.left-rect.width/2)/scale:0
+    const y=event.target===large?(event.clientY-rect.top-rect.height/2)/scale:0
+    const actual=zoomArea.classList.toggle('actual')
+    el('zoom-toggle').textContent=actual?'适应窗口':'原始尺寸'
+    if(actual){
+        zoomArea.scrollLeft=(large.width-zoomArea.clientWidth)/2+x
+        zoomArea.scrollTop=(large.height-zoomArea.clientHeight)/2+y
+    }
+}
+el('zoom-toggle').onclick=large.onclick=toggleZoom
+el('viewer-close').onclick=()=>viewer.close()
+zoomArea.onclick=e=>{if(e.target===zoomArea)viewer.close()}
+viewer.onclose=()=>{large.width=0;large.height=0}
+for(const target of [img,el('full-img'),el('reference'),el('distorted')]){
+    target.title='点击查看大图'
+    target.onclick=()=>showLarge(target)
+}
+overlay.title='点击查看大图，拖动框选'
+let pressPoint
 overlay.onpointerdown=e=>{
     if(!e.isPrimary || e.button || boxes.length>=100) return
     overlay.setPointerCapture(e.pointerId)
+    pressPoint=[e.clientX,e.clientY]
     start=point(e)
 }
 overlay.onpointermove=e=>{
     if(!start || !e.isPrimary) return
+    if(!draft && Math.hypot(e.clientX-pressPoint[0],e.clientY-pressPoint[1])<5) return
     const [x,y]=point(e)
     draft=[start,[x,start[1]],[x,y],[start[0],y]]
     refresh()
@@ -464,6 +550,7 @@ overlay.onpointermove=e=>{
 overlay.onpointerup=e=>{
     if(!start || !e.isPrimary) return
     overlay.onpointermove(e)
+    if(!draft){start=null;showLarge(img);return}
     if(draft[2].every((n,i)=>n!==start[i])) boxes.push(draft)
     start=draft=null
     refresh();queuePreview()
@@ -539,22 +626,42 @@ async function yoloFaces(){
 function selection(w,h){
     const info={v:1,w,h,outside:mode.value==='outside',polys:regions()}
     if(faceMode() && faces.length){
-        info.v=2
+        info.v=3
         info.fade=Number(el('fade').value)
     }
     return info
 }
 
 // 按小方块到轮廓的有符号距离调整混淆密度。固定散列让解混淆重建同一选区。
-function mosaicEdge(mask,points,w,h,fade){
+function mosaicEdge(mask,points,w,h,fade,version,block){
     if(!Number.isInteger(fade)||fade<10||fade>55) throw Error('过渡参数无效')
     const xs=points.map(p=>p[0]),ys=points.map(p=>p[1])
     const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys)
     const span=Math.min(right-left,bottom-top)
-    const tile=Math.max(2,Math.round(span/46)), width=Math.max(tile*3,span*fade/100)
+    const base=Math.max(2,Math.round(span/46))
+    const width=Math.max(base*3,span*fade/100)
+    const legacy=version===2
+    const step=block || (legacy?base:4*Math.max(1,Math.round(base/2)))
     const yEnd=Math.min(h,bottom+width),xEnd=Math.min(w,right+width)
-    for(let y=Math.max(0,Math.floor(top-width));y<yEnd;y+=tile){
-        for(let x=Math.max(0,Math.floor(left-width));x<xEnd;x+=tile){
+    const origin=v=>Math.max(0,legacy?Math.floor(v-width):Math.floor((v-width)/step)*step)
+    for(let y=origin(top);y<yEnd;y+=step)
+        for(let x=origin(left);x<xEnd;x+=step) paint(x,y,step)
+
+    function random(x,y,salt){
+        let seed=Math.imul(x+1,73856093)^Math.imul(y+1,19349663)^salt
+        seed=Math.imul(seed^(seed>>>16),0x7feb352d)
+        seed=Math.imul(seed^(seed>>>15),0x846ca68b)
+        return (seed>>>0)/4294967296
+    }
+    // 只在混淆模式递归切分方块，用坐标和块宽保证解混淆时复现。
+    function paint(x,y,tile){
+        if(x>=w || y>=h) return
+        if(!legacy && !block && tile>step/4 && random(x,y,Math.imul(tile,0x9e3779b1))<(tile===step ? .68 : .44)){
+            const half=tile/2
+            paint(x,y,half);paint(x+half,y,half)
+            paint(x,y+half,half);paint(x+half,y+half,half)
+            return
+        }
             const cx=x+tile/2,cy=y+tile/2
             let inside=false,dist2=Infinity,[u,v]=points.at(-1)
             for(const [a,b] of points){
@@ -565,23 +672,41 @@ function mosaicEdge(mask,points,w,h,fade){
                 u=a;v=b
             }
             const t=Math.max(0,Math.min(1,.5+(inside?1:-1)*Math.sqrt(dist2)/width))
-            let seed=Math.imul(x+1,73856093)^Math.imul(y+1,19349663)
-            seed=Math.imul(seed^(seed>>>16),0x7feb352d)
-            seed=Math.imul(seed^(seed>>>15),0x846ca68b)
-            if((seed>>>0)/4294967296>=t*t*(3-2*t)) continue
+            if(random(x,y,0)>=t*t*(3-2*t)) return
             for(let row=y;row<Math.min(h,y+tile);row++)
                 mask.fill(1,row*w+x,row*w+Math.min(w,x+tile))
-        }
     }
+}
+
+function featherMask(info,w,h){
+    const canvas=document.createElement('canvas')
+    canvas.width=w; canvas.height=h
+    const ctx=canvas.getContext('2d')
+    ctx.fillStyle='#fff'
+    for(const poly of info.polys){
+        const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1])
+        const span=Math.min(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))
+        ctx.filter=poly.length===4?'none':'blur('+Math.max(1,span*info.fade/500)+'px)'
+        ctx.beginPath()
+        for(const point of poly) ctx.lineTo(...point)
+        ctx.closePath()
+        ctx.fill()
+    }
+    return ctx.getImageData(0,0,w,h).data
+}
+
+function markRadius(w,h){
+    return Math.max(2,Math.round(Math.min(w,h)*Number(el('strength').value)/2000))
 }
 
 async function applyMark(){
     const w=img.naturalWidth,h=img.naturalHeight
     const info=mode.value==='all'?null:selection(w,h)
     if(info && !info.polys.length) throw Error('请先检测人脸或手动框选')
-    const mask=info && maskFor(info,w,h)
+    const radius=markRadius(w,h)
+    const soft=info && effect.value==='blur' && info.outside && faces.length
+    const mask=info && !soft && maskFor(info,w,h,radius)
     if(mask && (!mask.includes(1) || (info.outside && !mask.includes(0)))) throw Error('请调整选区范围')
-    const radius=Math.max(2,Math.round(Math.min(w,h)*Number(el('strength').value)/2000))
     const canvas=document.createElement('canvas')
     canvas.width=w;canvas.height=h
     const ctx=canvas.getContext('2d')
@@ -604,7 +729,8 @@ async function applyMark(){
         }
     }else{
         if(!('filter' in ctx)) throw Error('浏览器不支持高斯模糊，请使用新版 Chrome')
-        const pad=radius*2
+        const sigma=radius/2*1.8
+        const pad=Math.ceil(sigma*4)
         const padded=document.createElement('canvas')
         padded.width=w+2*pad;padded.height=h+2*pad
         const edge=padded.getContext('2d')
@@ -613,11 +739,19 @@ async function applyMark(){
             for(const [sy,sh,dy,dh] of [[0,1,0,pad],[0,h,pad,h],[h-1,1,h+pad,pad]])
                 edge.drawImage(source,sx,sy,sw,sh,dx,dy,dw,dh)
         ctx.clearRect(0,0,w,h)
-        ctx.filter='blur('+radius/2+'px)'
+        ctx.filter='blur('+sigma+'px)'
         ctx.drawImage(padded,-pad,-pad)
         rgba.set(ctx.getImageData(0,0,w,h).data)
     }
-    if(mask){
+    if(soft){
+        const alpha=featherMask(info,w,h)
+        const src=originalPixels.data
+        for(let i=0;i<rgba.length;i+=4){
+            const weight=alpha[i+3]/255
+            if(!weight) continue
+            for(let c=i;c<i+4;c++) rgba[c]+=weight*(src[c]-rgba[c])
+        }
+    }else if(mask){
         const src=new Uint32Array(originalPixels.data.buffer),dst=new Uint32Array(rgba.buffer)
         for(let i=0;i<mask.length;i++) if(Boolean(mask[i])===info.outside) dst[i]=src[i]
     }
