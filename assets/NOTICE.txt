@@ -1,0 +1,8 @@
+MediaPipe Tasks Vision 0.10.14 (Apache-2.0), Google
+https://www.npmjs.com/package/@mediapipe/tasks-vision
+Face Landmarker float16/1
+https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+Packaging: JS, loader, WebAssembly and model combined for offline use.
+exif-js: LICENSE.md
+piexifjs: LICENSE.txt
+ONNX Runtime Web 1.17.3 (MIT, ORT-LICENSE.txt). Local face_yolov8n_v2.pt exported to ONNX with Ultralytics 8.3.170 and FP16 weight storage.
