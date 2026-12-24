@@ -9,6 +9,7 @@ let pair=null, source=null, scheduled
 function queuePreview(){
     clearTimeout(scheduled)
     if(!source || (!pair && (saved || result))) return
+    el('inspect').disabled=true
     el('save').disabled=true
     hint('正在更新预览…')
     scheduled=setTimeout(()=>run(async()=>{
@@ -66,12 +67,15 @@ function refresh(message) {
     el('fadeValue').value=el('fade').value+'%'
     el('percent').value = size.value + '%'
     el('enc').disabled = !current || !!saved || !!pair || (edit && !regions().length)
-    el('dec').disabled = !current
+    el('dec').hidden=!!pair || result
+    el('dec').disabled = !current || result
+    el('inspect').hidden=pair?.loss==null
+    el('inspect').disabled=false
     el('save').disabled = !result
     el('re').disabled = !original
     el('power').hidden=!marking()
     el('amount').value=el('strength').value
-    el('dec').textContent=pair?'解开全图混淆':'解混淆'
+    el('dec').textContent='解混淆'
     overlay.hidden = !edit
     if(edit && pair && !draft) overlay.getContext('2d').clearRect(0,0,overlay.width,overlay.height)
     if (edit && (!pair || draft)) {
@@ -334,13 +338,40 @@ el('ipt').onchange=e=>{
     if(file) openFile(file)
 }
 el('enc').onclick=()=>run(()=>transform(false))
-el('dec').onclick=()=>run(async()=>{
-    if(pair){
-        await display(pair.standard,null,true)
-        originalImageFormat='png'
+el('dec').onclick=()=>{if(current && !result) run(()=>transform(true))}
+
+// 对导出的预览像素执行一次原版逆置换，不读取选区和修复数据。
+el('inspect').onclick=()=>{
+    if(pair?.loss==null || busy) return
+    const w=img.naturalWidth,h=img.naturalHeight
+    function copy(id,image){
+        const canvas=el(id)
+        canvas.width=w; canvas.height=h
+        const ctx=canvas.getContext('2d')
+        ctx.drawImage(image,0,0)
+        return ctx
     }
-    await transform(true)
-})
+    const ref=copy('reference',source),ctx=copy('distorted',img)
+    const originalPixels=new Uint32Array(ref.getImageData(0,0,w,h).data.buffer)
+    const preview=new Uint32Array(ctx.getImageData(0,0,w,h).data.buffer)
+    const frame=ctx.createImageData(w,h)
+    const output=new Uint32Array(frame.data.buffer)
+    const order=gilbert2d(w,h),n=order.length
+    const offset=Math.round((Math.sqrt(5)-1)/2*w*h)
+    let changed=0
+    for(let i=0;i<n;i++){
+        const pos=order[i]
+        output[pos]=preview[order[(i+offset)%n]]
+        if(output[pos]!==originalPixels[pos]) changed++
+    }
+    ctx.putImageData(frame,0,0)
+    el('difference').textContent='与原图相比，'+(changed*100/n).toFixed(2)+'% 的像素发生变化。未使用 PNG 修复数据，也未模拟平台压缩。'
+    el('compare').showModal()
+}
+el('close-compare').onclick=()=>el('compare').close()
+el('compare').onclose=()=>{
+    for(const id of ['reference','distorted']) el(id).width=0
+}
 el('re').onclick=()=>openFile(original,true)
 function encodePatch(bytes){
     const chunks=[]

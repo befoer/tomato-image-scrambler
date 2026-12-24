@@ -3622,6 +3622,15 @@ output{font:13px Consolas,monospace;color:var(--fg)}
 @media(max-width:700px){.card{padding:16px 0}.brand svg{width:36px}.tag{display:none}header{margin-bottom:14px}.grid{gap:8px}article{padding:6px;border-radius:11px}.top{flex-direction:column;padding:6px 0 8px;gap:8px}.top .row{gap:5px}h2{font-size:14px}.top button{min-height:30px;width:100%}.index{font-size:10px;padding:3px 4px}.well{height:46vw}#display-img,#full-img{max-height:46vw}.sprite{width:76px;height:66px;margin-bottom:0}.sprite svg{width:58px}.empty b{font-size:13px}.empty,.caption{font-size:11px}.caption{padding:8px 2px}.settings-panel{padding:12px}.settings{gap:10px}.settings strong{width:100%;border:0}.settings label{flex-wrap:wrap}.tools{padding:12px 0}.auto{width:100%}.auto label{padding:0 4px;flex:1}.actions{flex-wrap:wrap;gap:8px}.actions button{flex:1}#enc{width:100%;flex-basis:100%;order:-1}.bottom{gap:10px;margin-top:12px}.group{gap:6px}.group button,.pick{padding:0 10px}}
 .github{font:700 14px Consolas,monospace;color:var(--fg);text-decoration:none;white-space:nowrap}.github:hover{color:var(--pink)}
 @media(max-width:480px){header .row{gap:5px}h1{font-size:17px}.github{font-size:12px}header{flex-wrap:wrap}}
+
+#compare{width:min(1160px,96vw);background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:18px}
+#compare::backdrop{background:#07080be6}
+#compare .top{flex-wrap:wrap}
+#compare figure{margin:0;text-align:center;min-width:0}
+#compare canvas{display:block;max-height:65vh;max-width:100%;margin:10px auto;background:var(--well)}
+#inspect{background:var(--pink);color:var(--ink);border:none}
+#compare p{color:var(--soft);margin-top:8px}
+@media(max-width:600px){#compare .grid{grid-template-columns:1fr}#compare canvas{max-height:31vh}}
 </style><script type="text/plain">MediaPipe Tasks Vision 0.10.14 (Apache-2.0), Google
 https://www.npmjs.com/package/@mediapipe/tasks-vision
 Face Landmarker float16/1
@@ -3930,8 +3939,13 @@ SOFTWARE.
                     <button id="undo" hidden>撤销选区</button>
                     <button id="clear" hidden>清空选区</button>
                 </div></div>
-<div class="bottom"><div id="hint" role="status"></div><div class="actions"><button id="dec">解混淆</button><button id="enc">生成两张图</button></div></div>
+<div class="bottom"><div id="hint" role="status"></div><div class="actions"><button id="inspect" hidden>预览常规解混淆失真</button><button id="dec">解混淆</button><button id="enc">生成两张图</button></div></div>
 </main>
+<dialog id="compare" aria-labelledby="compare-title">
+<div class="top"><h2 id="compare-title">常规解混淆效果</h2><button id="close-compare" autofocus>关闭 ×</button></div>
+<div class="grid"><figure>上传原图<canvas id="reference"></canvas></figure><figure>右侧预览图 · 常规解混淆一次<canvas id="distorted"></canvas></figure></div>
+<p id="difference"></p>
+</dialog>
 <script>
 function gilbert2d(width, height) {
     /**
@@ -4290,6 +4304,7 @@ let pair=null, source=null, scheduled
 function queuePreview(){
     clearTimeout(scheduled)
     if(!source || (!pair && (saved || result))) return
+    el('inspect').disabled=true
     el('save').disabled=true
     hint('正在更新预览…')
     scheduled=setTimeout(()=>run(async()=>{
@@ -4347,12 +4362,15 @@ function refresh(message) {
     el('fadeValue').value=el('fade').value+'%'
     el('percent').value = size.value + '%'
     el('enc').disabled = !current || !!saved || !!pair || (edit && !regions().length)
-    el('dec').disabled = !current
+    el('dec').hidden=!!pair || result
+    el('dec').disabled = !current || result
+    el('inspect').hidden=pair?.loss==null
+    el('inspect').disabled=false
     el('save').disabled = !result
     el('re').disabled = !original
     el('power').hidden=!marking()
     el('amount').value=el('strength').value
-    el('dec').textContent=pair?'解开全图混淆':'解混淆'
+    el('dec').textContent='解混淆'
     overlay.hidden = !edit
     if(edit && pair && !draft) overlay.getContext('2d').clearRect(0,0,overlay.width,overlay.height)
     if (edit && (!pair || draft)) {
@@ -4615,13 +4633,40 @@ el('ipt').onchange=e=>{
     if(file) openFile(file)
 }
 el('enc').onclick=()=>run(()=>transform(false))
-el('dec').onclick=()=>run(async()=>{
-    if(pair){
-        await display(pair.standard,null,true)
-        originalImageFormat='png'
+el('dec').onclick=()=>{if(current && !result) run(()=>transform(true))}
+
+// 对导出的预览像素执行一次原版逆置换，不读取选区和修复数据。
+el('inspect').onclick=()=>{
+    if(pair?.loss==null || busy) return
+    const w=img.naturalWidth,h=img.naturalHeight
+    function copy(id,image){
+        const canvas=el(id)
+        canvas.width=w; canvas.height=h
+        const ctx=canvas.getContext('2d')
+        ctx.drawImage(image,0,0)
+        return ctx
     }
-    await transform(true)
-})
+    const ref=copy('reference',source),ctx=copy('distorted',img)
+    const originalPixels=new Uint32Array(ref.getImageData(0,0,w,h).data.buffer)
+    const preview=new Uint32Array(ctx.getImageData(0,0,w,h).data.buffer)
+    const frame=ctx.createImageData(w,h)
+    const output=new Uint32Array(frame.data.buffer)
+    const order=gilbert2d(w,h),n=order.length
+    const offset=Math.round((Math.sqrt(5)-1)/2*w*h)
+    let changed=0
+    for(let i=0;i<n;i++){
+        const pos=order[i]
+        output[pos]=preview[order[(i+offset)%n]]
+        if(output[pos]!==originalPixels[pos]) changed++
+    }
+    ctx.putImageData(frame,0,0)
+    el('difference').textContent='与原图相比，'+(changed*100/n).toFixed(2)+'% 的像素发生变化。未使用 PNG 修复数据，也未模拟平台压缩。'
+    el('compare').showModal()
+}
+el('close-compare').onclick=()=>el('compare').close()
+el('compare').onclose=()=>{
+    for(const id of ['reference','distorted']) el(id).width=0
+}
 el('re').onclick=()=>openFile(original,true)
 function encodePatch(bytes){
     const chunks=[]
