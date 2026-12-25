@@ -10,7 +10,7 @@ function queuePreview(){
     clearTimeout(scheduled)
     if(!source || (!pair && (saved || result))) return
     el('inspect').disabled=true
-    el('save').disabled=true
+    el('copy-save').disabled=el('save').disabled=true
     hint('正在更新预览…')
     scheduled=setTimeout(()=>run(async()=>{
         if(mode.value!=='all' && !regions().length){
@@ -49,7 +49,7 @@ function regions() {
 
 function refresh(message) {
     const edit = editing()
-    el('standard').disabled=!pair
+    el('copy-standard').disabled=el('standard').disabled=!pair
     el('stage').hidden=!current
     el('left-empty').hidden=!!current
     el('full-img').hidden=!current
@@ -71,7 +71,7 @@ function refresh(message) {
     el('dec').disabled = !current || result
     el('peek-tip').hidden=el('inspect').hidden=pair?.loss==null
     el('inspect').disabled=false
-    el('save').disabled = !result
+    el('copy-save').disabled=el('save').disabled = !result
     el('re').disabled = !original
     el('power').hidden=!marking()
     el('amount').value=el('strength').value
@@ -118,6 +118,7 @@ function refresh(message) {
         }
     }
     if(message) return hint(message)
+    if(pair?.uncovered) return hint('保留区域已覆盖全图，右侧预览将显示完整原图。')
     if(pair) return hint(pair.marked?'已生成两张 PNG。打码预览图不可逆，请保留全图混淆图用于解混淆。':
         pair.loss!=null?'已生成两张 PNG。普通小番茄可完整解开标准图，解开预览图约有 '+pair.loss+'% 的像素不同。本页可完整还原预览图原文件。':'两张 PNG 已生成。请使用标准混淆图进行通用解混淆。')
     if(saved) return hint('已识别局部混淆信息，可直接解混淆。')
@@ -309,7 +310,8 @@ async function transform(reverse) {
     }
     if(dual && !reverse){
         const length=mask.reduce((a,b)=>a+b,0)
-        if(!length || length>=count) throw Error('请调整人脸范围，确保画面还有可混淆区域')
+        if(!length) throw Error('请调整人脸范围，确保画面还有可混淆区域')
+        outputs.uncovered=length===count
         const patch=new Uint32Array(length)
         let changed=0,index=0
         for(let i=0;i<count;i++) if(mask[i]){
@@ -438,6 +440,37 @@ function restorePatch(input,mask,encoded){
     for(let i=0;i<mask.length;i++) if(mask[i])
         for(let c=0;c<4;c++) bytes[4*i+c]=raw.charCodeAt(j++)
 }
+let copyTimer
+function copyNotice(message){
+    const note=el('copy-note')
+    clearTimeout(copyTimer)
+    note.textContent=message
+    note.hidden=false
+    copyTimer=setTimeout(()=>note.hidden=true,3600)
+}
+async function copyOutput(standard){
+    const blob=standard?pair?.standard:current
+    if(!blob || busy) return
+    const label=standard?'全图混淆图':pair?'预览图':'还原结果'
+    const needsFile=!standard && pair && !!saved
+    try{
+        if(!navigator.clipboard?.write || !window.ClipboardItem) throw Error('clipboard unavailable')
+        let png=blob
+        if(blob.type!=='image/png'){
+            const canvas=document.createElement('canvas')
+            canvas.width=img.naturalWidth
+            canvas.height=img.naturalHeight
+            canvas.getContext('2d').drawImage(img,0,0)
+            png=new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG')),'image/png'))
+        }
+        await navigator.clipboard.write([new ClipboardItem({'image/png':png})])
+        copyNotice('已复制'+label+(needsFile?'。粘贴可能丢失修复数据，完整还原请保存 PNG 原文件。':''))
+    }catch{
+        copyNotice('复制失败，请允许浏览器访问剪贴板，或使用保存按钮。')
+    }
+}
+el('copy-standard').onclick=()=>copyOutput(true)
+el('copy-save').onclick=()=>copyOutput(false)
 function savePair(standard){
     const link=document.createElement('a')
     link.href=URL.createObjectURL(standard?pair.standard:current)
@@ -706,7 +739,7 @@ async function applyMark(){
     const radius=markRadius(w,h)
     const soft=info && effect.value==='blur' && info.outside && faces.length
     const mask=info && !soft && maskFor(info,w,h,radius)
-    if(mask && (!mask.includes(1) || (info.outside && !mask.includes(0)))) throw Error('请调整选区范围')
+    if(mask && !mask.includes(1)) throw Error('请调整选区范围')
     const canvas=document.createElement('canvas')
     canvas.width=w;canvas.height=h
     const ctx=canvas.getContext('2d')
