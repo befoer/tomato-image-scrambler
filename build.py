@@ -11,5 +11,6 @@ s=s.replace('</body>','<script type="text/plain" id="embeddedYolo">'+read('yolo-
 s=s.replace('<select id="engine"', '<select style="display:none!important" id="engine"')
 out=Path('单文件版')
 out.mkdir(exist_ok=True)
-(out/'小番茄图片混淆.html').write_text(s,'utf8')
+target=out/'烧猫的小番茄图片混淆.html'
+target.write_text(s,'utf8')
 

@@ -2,6 +2,7 @@
 const el = id => document.getElementById(id)
 const mode = el('mode'), overlay = el('overlay'), size = el('size')
 const key = 'TomatoRegions'
+const fullKey='TomatoFull'
 const effect=el('effect')
 const marking=()=>effect.value!=='off'
 
@@ -213,6 +214,8 @@ function openFile(file, restore=false) {
     return run(async()=>{
         const metadata = await extractPngMetadata(file) || {}
         const info = metadata[key]
+        const marker=metadata[fullKey]
+        delete metadata[fullKey]
         delete metadata[key]
         await display(file,info === undefined ? null : {raw:info},false)
         original = file
@@ -222,7 +225,17 @@ function openFile(file, restore=false) {
         originalPngMetadata = metadata
         img.exifdata = null
         originalExifData = originalImageFormat === 'jpeg' && file.type === 'image/jpeg' ? await extractExifData(img) : null
-        const action = restore ? 'none' : document.querySelector('[name="auto-action"]:checked').value
+        // 只为本张图片切换模式，保留用户给下一张图片的偏好。
+        el('auto-'+preferredAction).checked=true
+        const action=restore?'none':preferredAction
+        const full=marker==='gilbert-v1-'+img.naturalWidth+'x'+img.naturalHeight
+        const legacy=originalImageFormat==='png' && /_标准混淆(?: \(\d+\))?\.png$/i.test(file.name||'')
+        if(action==='encrypt' && (info!==undefined || full || legacy)){
+            el('auto-decrypt').checked=true
+            await transform(true)
+            hint((legacy && !full && !saved && info===undefined?'按旧版文件名识别':'已识别混淆标记')+'，已自动解混淆。下一张普通图片仍按自动混淆处理。')
+            return
+        }
         if (action === 'decrypt') return transform(true)
         if (editing() && faceMode()) await detectFaces()
         refresh()
@@ -288,7 +301,12 @@ async function transform(reverse) {
         const shift=Math.round((Math.sqrt(5)-1)/2*count)
         for(let i=0;i<count;i++) output[order[(i+shift)%count]]=input[order[i]]
         ctx.putImageData(data,0,0)
-        const standard=pair?.standard || await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
+        let standard=pair?.standard
+        if(!standard){
+            const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
+            if(!png) throw Error('标准图生成失败')
+            standard=await injectPngMetadata(png,{[fullKey]:'gilbert-v1-'+w+'x'+h})
+        }
         if(!standard) throw Error('标准图生成失败')
         outputs={standard,marked:marking()}
         if(marking()) return display(await applyMark(),null,true,outputs)
@@ -491,7 +509,7 @@ const controls=['mode','effect','engine','strength','size','fade']
 function remember(){
     try{
         const values=Object.fromEntries(controls.map(id=>[id,el(id).value]))
-        values.action=document.querySelector('[name="auto-action"]:checked').value
+        values.action=preferredAction
         localStorage.setItem(settingsKey,JSON.stringify(values))
     }catch{hint('浏览器禁止保存设置，本次选择仅在当前页面有效。')}
 }
@@ -503,8 +521,9 @@ try{
     }
     if(['none','encrypt','decrypt'].includes(prefs.action)) el('auto-'+prefs.action).checked=true
 }catch{}
+let preferredAction=document.querySelector('[name="auto-action"]:checked').value
 document.querySelector('.settings-panel').addEventListener('change',remember)
-document.querySelector('.auto').addEventListener('change',()=>{remember();refresh();if(el('auto-encrypt').checked) queuePreview()})
+document.querySelector('.auto').addEventListener('change',event=>{preferredAction=event.target.value;remember();refresh();if(el('auto-encrypt').checked) queuePreview()})
 el('left-empty').onclick=el('empty-state').onclick=()=>el('ipt').click()
 try{document.documentElement.classList.toggle('light',localStorage.getItem('tomato.theme')==='light')}catch{}
 el('theme').onclick=()=>{

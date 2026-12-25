@@ -3553,6 +3553,11 @@ SOFTWARE.
 })();
 
 </script>
+<script>
+if (/(?:QQ|QQBrowser|QQTheme|QQStyle)\//i.test(navigator.userAgent)) {
+    document.documentElement.classList.add('qq-webview')
+}
+</script>
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -3666,6 +3671,23 @@ body:has(#viewer[open]){overflow:hidden}
 @media(max-width:920px){.exports .copy span{display:none}}
 @media(max-width:700px){.exports{width:100%;gap:4px}.exports .copy{width:34px;padding:0;flex:none}.exports button{padding:0 3px;font-size:12px}}
 #copy-note{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:5;width:max-content;max-width:92vw}
+
+/* QQ 夜间模式可能分别修改前景和底色，保留高对比文字及两栏的强调色。 */
+.qq-webview .exports button:not(.copy):enabled,
+.qq-webview article .index{
+    background:#181b22 linear-gradient(#181b22,#181b22) !important;
+    color:#fff !important;
+    -webkit-text-fill-color:#fff !important;
+    border:2px solid var(--accent);
+    opacity:1;
+    font-weight:700;
+}
+.qq-webview .exports button:not(.copy):enabled{
+    -webkit-appearance:none;
+    appearance:none;
+    padding-inline:8px;
+}
+.qq-webview .exports button:disabled{border-style:dashed}
 </style><script type="text/plain">MediaPipe Tasks Vision 0.10.14 (Apache-2.0), Google
 https://www.npmjs.com/package/@mediapipe/tasks-vision
 Face Landmarker float16/1
@@ -4336,6 +4358,7 @@ function injectExifToDataUrl(dataUrl, exifData) {
 const el = id => document.getElementById(id)
 const mode = el('mode'), overlay = el('overlay'), size = el('size')
 const key = 'TomatoRegions'
+const fullKey='TomatoFull'
 const effect=el('effect')
 const marking=()=>effect.value!=='off'
 
@@ -4547,6 +4570,8 @@ function openFile(file, restore=false) {
     return run(async()=>{
         const metadata = await extractPngMetadata(file) || {}
         const info = metadata[key]
+        const marker=metadata[fullKey]
+        delete metadata[fullKey]
         delete metadata[key]
         await display(file,info === undefined ? null : {raw:info},false)
         original = file
@@ -4556,7 +4581,17 @@ function openFile(file, restore=false) {
         originalPngMetadata = metadata
         img.exifdata = null
         originalExifData = originalImageFormat === 'jpeg' && file.type === 'image/jpeg' ? await extractExifData(img) : null
-        const action = restore ? 'none' : document.querySelector('[name="auto-action"]:checked').value
+        // 只为本张图片切换模式，保留用户给下一张图片的偏好。
+        el('auto-'+preferredAction).checked=true
+        const action=restore?'none':preferredAction
+        const full=marker==='gilbert-v1-'+img.naturalWidth+'x'+img.naturalHeight
+        const legacy=originalImageFormat==='png' && /_标准混淆(?: \(\d+\))?\.png$/i.test(file.name||'')
+        if(action==='encrypt' && (info!==undefined || full || legacy)){
+            el('auto-decrypt').checked=true
+            await transform(true)
+            hint((legacy && !full && !saved && info===undefined?'按旧版文件名识别':'已识别混淆标记')+'，已自动解混淆。下一张普通图片仍按自动混淆处理。')
+            return
+        }
         if (action === 'decrypt') return transform(true)
         if (editing() && faceMode()) await detectFaces()
         refresh()
@@ -4622,7 +4657,12 @@ async function transform(reverse) {
         const shift=Math.round((Math.sqrt(5)-1)/2*count)
         for(let i=0;i<count;i++) output[order[(i+shift)%count]]=input[order[i]]
         ctx.putImageData(data,0,0)
-        const standard=pair?.standard || await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
+        let standard=pair?.standard
+        if(!standard){
+            const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
+            if(!png) throw Error('标准图生成失败')
+            standard=await injectPngMetadata(png,{[fullKey]:'gilbert-v1-'+w+'x'+h})
+        }
         if(!standard) throw Error('标准图生成失败')
         outputs={standard,marked:marking()}
         if(marking()) return display(await applyMark(),null,true,outputs)
@@ -4825,7 +4865,7 @@ const controls=['mode','effect','engine','strength','size','fade']
 function remember(){
     try{
         const values=Object.fromEntries(controls.map(id=>[id,el(id).value]))
-        values.action=document.querySelector('[name="auto-action"]:checked').value
+        values.action=preferredAction
         localStorage.setItem(settingsKey,JSON.stringify(values))
     }catch{hint('浏览器禁止保存设置，本次选择仅在当前页面有效。')}
 }
@@ -4837,8 +4877,9 @@ try{
     }
     if(['none','encrypt','decrypt'].includes(prefs.action)) el('auto-'+prefs.action).checked=true
 }catch{}
+let preferredAction=document.querySelector('[name="auto-action"]:checked').value
 document.querySelector('.settings-panel').addEventListener('change',remember)
-document.querySelector('.auto').addEventListener('change',()=>{remember();refresh();if(el('auto-encrypt').checked) queuePreview()})
+document.querySelector('.auto').addEventListener('change',event=>{preferredAction=event.target.value;remember();refresh();if(el('auto-encrypt').checked) queuePreview()})
 el('left-empty').onclick=el('empty-state').onclick=()=>el('ipt').click()
 try{document.documentElement.classList.toggle('light',localStorage.getItem('tomato.theme')==='light')}catch{}
 el('theme').onclick=()=>{
