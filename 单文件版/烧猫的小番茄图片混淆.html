@@ -3697,6 +3697,19 @@ body:has(#viewer[open]){overflow:hidden}
 .bottom #enc{width:auto;flex-basis:auto;order:0}
 #enc:after{content:none}
 @media(max-width:700px){.inspect-row{justify-content:center;gap:2px}#peek-tip{margin-top:8px;font-size:11px}}
+
+#batch{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;margin-bottom:18px}
+#batch .row{flex-wrap:wrap;gap:10px}
+#batch select,#batch button{min-height:36px;font-size:13px}
+#batch-start{background:var(--lime);color:var(--ink)}
+#batch-export{background:var(--pink);color:var(--ink)}
+#batch-info{margin:10px 0 0;color:var(--soft);font-size:13px}
+#batch progress{width:100%;accent-color:var(--lime);height:8px}
+#batch-list{max-height:145px;overflow:auto;margin:6px 0 0;padding:0;list-style:none}
+#batch-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:6px 0;font-size:13px}
+#batch-list span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#batch-list small{flex:none;color:var(--soft);font-size:12px;max-width:55%;overflow-wrap:anywhere}
+@media(max-width:480px){.group .pick{font-size:12px;padding:0 6px}.group .pick svg{display:none}#batch{padding:10px}#batch .row{gap:6px}}
 </style><script type="text/plain">MediaPipe Tasks Vision 0.10.14 (Apache-2.0), Google
 https://www.npmjs.com/package/@mediapipe/tasks-vision
 Face Landmarker float16/1
@@ -3978,13 +3991,20 @@ SOFTWARE.
 <header><div class="brand"><svg aria-hidden="true" viewBox="-2 -1 20 18" shape-rendering="crispEdges"><rect x="6" y="0" width="1" height="1" fill="#88bd46"/><rect x="10" y="0" width="1" height="1" fill="#88bd46"/><rect x="3" y="1" width="1" height="1" fill="#88bd46"/><rect x="6" y="1" width="1" height="1" fill="#88bd46"/><rect x="7" y="1" width="1" height="1" fill="#88bd46"/><rect x="8" y="1" width="1" height="1" fill="#88bd46"/><rect x="9" y="1" width="1" height="1" fill="#88bd46"/><rect x="12" y="1" width="1" height="1" fill="#88bd46"/><rect x="4" y="2" width="1" height="1" fill="#88bd46"/><rect x="5" y="2" width="1" height="1" fill="#88bd46"/><rect x="6" y="2" width="1" height="1" fill="#88bd46"/><rect x="7" y="2" width="1" height="1" fill="#dbff66"/><rect x="8" y="2" width="1" height="1" fill="#88bd46"/><rect x="9" y="2" width="1" height="1" fill="#88bd46"/><rect x="10" y="2" width="1" height="1" fill="#88bd46"/><rect x="11" y="2" width="1" height="1" fill="#88bd46"/><rect x="3" y="3" width="1" height="1" fill="#ff594d"/><rect x="4" y="3" width="1" height="1" fill="#ff594d"/><rect x="5" y="3" width="1" height="1" fill="#88bd46"/><rect x="6" y="3" width="1" height="1" fill="#88bd46"/><rect x="7" y="3" width="1" height="1" fill="#ff594d"/><rect x="8" y="3" width="1" height="1" fill="#ff594d"/><rect x="9" y="3" width="1" height="1" fill="#88bd46"/><rect x="10" y="3" width="1" height="1" fill="#88bd46"/><rect x="11" y="3" width="1" height="1" fill="#ff594d"/><rect x="12" y="3" width="1" height="1" fill="#ff594d"/><rect x="2" y="4" width="1" height="1" fill="#ff594d"/><rect x="3" y="4" width="1" height="1" fill="#ff594d"/><rect x="4" y="4" width="1" height="1" fill="#ff594d"/><rect x="5" y="4" width="1" height="1" fill="#ff594d"/><rect x="6" y="4" width="1" height="1" fill="#ff594d"/><rect x="7" y="4" width="1" height="1" fill="#ff594d"/><rect x="8" y="4" width="1" height="1" fill="#ff594d"/><rect x="9" y="4" width="1" height="1" fill="#ff594d"/><rect x="10" y="4" width="1" height="1" fill="#ff594d"/><rect x="11" y="4" width="1" height="1" fill="#ff594d"/><rect x="12" y="4" width="1" height="1" fill="#ff594d"/><rect x="13" y="4" width="1" height="1" fill="#ff594d"/><rect x="1" y="5" width="1" height="1" fill="#ff594d"/><rect x="2" y="5" width="1" height="1" fill="#ffb591"/><rect x="3" y="5" width="1" height="1" fill="#ffb591"/><rect x="4" y="5" width="1" height="1" fill="#ff594d"/><rect x="5" y="5" width="1" height="1" fill="#ff594d"/><rect x="6" y="5" width="1" height="1" fill="#ff594d"/><rect x="7" y="5" width="1" height="1" fill="#ff594d"/><rect x="8" y="5" width="1" height="1" fill="#ff594d"/><rect x="9" y="5" width="1" height="1" fill="#ff594d"/><rect x="10" y="5" width="1" height="1" fill="#ff594d"/><rect x="11" y="5" width="1" height="1" fill="#ff594d"/><rect x="12" y="5" width="1" height="1" fill="#ff594d"/><rect x="13" y="5" width="1" height="1" fill="#ff594d"/><rect x="14" y="5" width="1" height="1" fill="#bd303d"/><rect x="1" y="6" width="1" height="1" fill="#ff594d"/><rect x="2" y="6" width="1" height="1" fill="#ffb591"/><rect x="3" y="6" width="1" height="1" fill="#ff594d"/><rect x="4" y="6" width="1" height="1" fill="#ff594d"/><rect x="5" y="6" width="1" height="1" fill="#ff594d"/><rect x="6" y="6" width="1" height="1" fill="#ff594d"/><rect x="7" y="6" width="1" height="1" fill="#ff594d"/><rect x="8" y="6" width="1" height="1" fill="#ff594d"/><rect x="9" y="6" width="1" height="1" fill="#ff594d"/><rect x="10" y="6" width="1" height="1" fill="#ff594d"/><rect x="11" y="6" width="1" height="1" fill="#ff594d"/><rect x="12" y="6" width="1" height="1" fill="#ff594d"/><rect x="13" y="6" width="1" height="1" fill="#ff594d"/><rect x="14" y="6" width="1" height="1" fill="#bd303d"/><rect x="0" y="7" width="1" height="1" fill="#ff594d"/><rect x="1" y="7" width="1" height="1" fill="#ff594d"/><rect x="2" y="7" width="1" height="1" fill="#ff594d"/><rect x="3" y="7" width="1" height="1" fill="#ff594d"/><rect x="4" y="7" width="1" height="1" fill="#fff4d8"/><rect x="5" y="7" width="1" height="1" fill="#ff594d"/><rect x="6" y="7" width="1" height="1" fill="#ff594d"/><rect x="7" y="7" width="1" height="1" fill="#ff594d"/><rect x="8" y="7" width="1" height="1" fill="#ff594d"/><rect x="9" y="7" width="1" height="1" fill="#ff594d"/><rect x="10" y="7" width="1" height="1" fill="#ff594d"/><rect x="11" y="7" width="1" height="1" fill="#fff4d8"/><rect x="12" y="7" width="1" height="1" fill="#ff594d"/><rect x="13" y="7" width="1" height="1" fill="#ff594d"/><rect x="14" y="7" width="1" height="1" fill="#ff594d"/><rect x="15" y="7" width="1" height="1" fill="#bd303d"/><rect x="0" y="8" width="1" height="1" fill="#ff594d"/><rect x="1" y="8" width="1" height="1" fill="#ff594d"/><rect x="2" y="8" width="1" height="1" fill="#ff594d"/><rect x="3" y="8" width="1" height="1" fill="#ff594d"/><rect x="4" y="8" width="1" height="1" fill="#fff4d8"/><rect x="5" y="8" width="1" height="1" fill="#fff4d8"/><rect x="6" y="8" width="1" height="1" fill="#fff4d8"/><rect x="7" y="8" width="1" height="1" fill="#fff4d8"/><rect x="8" y="8" width="1" height="1" fill="#fff4d8"/><rect x="9" y="8" width="1" height="1" fill="#fff4d8"/><rect x="10" y="8" width="1" height="1" fill="#fff4d8"/><rect x="11" y="8" width="1" height="1" fill="#fff4d8"/><rect x="12" y="8" width="1" height="1" fill="#ff594d"/><rect x="13" y="8" width="1" height="1" fill="#ff594d"/><rect x="14" y="8" width="1" height="1" fill="#ff594d"/><rect x="15" y="8" width="1" height="1" fill="#bd303d"/><rect x="0" y="9" width="1" height="1" fill="#ff594d"/><rect x="1" y="9" width="1" height="1" fill="#ff594d"/><rect x="2" y="9" width="1" height="1" fill="#ff594d"/><rect x="3" y="9" width="1" height="1" fill="#ff594d"/><rect x="4" y="9" width="1" height="1" fill="#fff4d8"/><rect x="5" y="9" width="1" height="1" fill="#271d28"/><rect x="6" y="9" width="1" height="1" fill="#fff4d8"/><rect x="7" y="9" width="1" height="1" fill="#fff4d8"/><rect x="8" y="9" width="1" height="1" fill="#fff4d8"/><rect x="9" y="9" width="1" height="1" fill="#271d28"/><rect x="10" y="9" width="1" height="1" fill="#fff4d8"/><rect x="11" y="9" width="1" height="1" fill="#fff4d8"/><rect x="12" y="9" width="1" height="1" fill="#ff594d"/><rect x="13" y="9" width="1" height="1" fill="#ff594d"/><rect x="14" y="9" width="1" height="1" fill="#bd303d"/><rect x="0" y="10" width="1" height="1" fill="#ff594d"/><rect x="1" y="10" width="1" height="1" fill="#ff594d"/><rect x="2" y="10" width="1" height="1" fill="#ff594d"/><rect x="3" y="10" width="1" height="1" fill="#ff594d"/><rect x="4" y="10" width="1" height="1" fill="#fff4d8"/><rect x="5" y="10" width="1" height="1" fill="#fff4d8"/><rect x="6" y="10" width="1" height="1" fill="#fff4d8"/><rect x="7" y="10" width="1" height="1" fill="#271d28"/><rect x="8" y="10" width="1" height="1" fill="#fff4d8"/><rect x="9" y="10" width="1" height="1" fill="#fff4d8"/><rect x="10" y="10" width="1" height="1" fill="#fff4d8"/><rect x="11" y="10" width="1" height="1" fill="#fff4d8"/><rect x="12" y="10" width="1" height="1" fill="#ff594d"/><rect x="13" y="10" width="1" height="1" fill="#ff594d"/><rect x="14" y="10" width="1" height="1" fill="#bd303d"/><rect x="15" y="10" width="1" height="1" fill="#bd303d"/><rect x="1" y="11" width="1" height="1" fill="#ff594d"/><rect x="2" y="11" width="1" height="1" fill="#ff594d"/><rect x="3" y="11" width="1" height="1" fill="#ff594d"/><rect x="4" y="11" width="1" height="1" fill="#ffa0a2"/><rect x="5" y="11" width="1" height="1" fill="#fff4d8"/><rect x="6" y="11" width="1" height="1" fill="#fff4d8"/><rect x="7" y="11" width="1" height="1" fill="#fff4d8"/><rect x="8" y="11" width="1" height="1" fill="#fff4d8"/><rect x="9" y="11" width="1" height="1" fill="#fff4d8"/><rect x="10" y="11" width="1" height="1" fill="#ffa0a2"/><rect x="11" y="11" width="1" height="1" fill="#fff4d8"/><rect x="12" y="11" width="1" height="1" fill="#ff594d"/><rect x="13" y="11" width="1" height="1" fill="#bd303d"/><rect x="14" y="11" width="1" height="1" fill="#bd303d"/><rect x="1" y="12" width="1" height="1" fill="#ff594d"/><rect x="2" y="12" width="1" height="1" fill="#bd303d"/><rect x="3" y="12" width="1" height="1" fill="#ff594d"/><rect x="4" y="12" width="1" height="1" fill="#ff594d"/><rect x="5" y="12" width="1" height="1" fill="#ff594d"/><rect x="6" y="12" width="1" height="1" fill="#ff594d"/><rect x="7" y="12" width="1" height="1" fill="#ff594d"/><rect x="8" y="12" width="1" height="1" fill="#ff594d"/><rect x="9" y="12" width="1" height="1" fill="#ff594d"/><rect x="10" y="12" width="1" height="1" fill="#ff594d"/><rect x="11" y="12" width="1" height="1" fill="#ff594d"/><rect x="12" y="12" width="1" height="1" fill="#ff594d"/><rect x="13" y="12" width="1" height="1" fill="#bd303d"/><rect x="14" y="12" width="1" height="1" fill="#bd303d"/><rect x="2" y="13" width="1" height="1" fill="#ff594d"/><rect x="3" y="13" width="1" height="1" fill="#bd303d"/><rect x="4" y="13" width="1" height="1" fill="#bd303d"/><rect x="5" y="13" width="1" height="1" fill="#ff594d"/><rect x="6" y="13" width="1" height="1" fill="#ff594d"/><rect x="7" y="13" width="1" height="1" fill="#ff594d"/><rect x="8" y="13" width="1" height="1" fill="#ff594d"/><rect x="9" y="13" width="1" height="1" fill="#ff594d"/><rect x="10" y="13" width="1" height="1" fill="#ff594d"/><rect x="11" y="13" width="1" height="1" fill="#bd303d"/><rect x="12" y="13" width="1" height="1" fill="#bd303d"/><rect x="13" y="13" width="1" height="1" fill="#bd303d"/><rect x="4" y="14" width="1" height="1" fill="#bd303d"/><rect x="5" y="14" width="1" height="1" fill="#bd303d"/><rect x="6" y="14" width="1" height="1" fill="#bd303d"/><rect x="7" y="14" width="1" height="1" fill="#bd303d"/><rect x="8" y="14" width="1" height="1" fill="#bd303d"/><rect x="9" y="14" width="1" height="1" fill="#bd303d"/><rect x="10" y="14" width="1" height="1" fill="#bd303d"/><rect x="11" y="14" width="1" height="1" fill="#bd303d"/></svg><h1>烧猫的小番茄图片混淆</h1></div>
 <div class="row"><span class="tag">本地处理 · OFFLINE</span><a class="social bili" href="https://space.bilibili.com/10761692" target="_blank" rel="noopener noreferrer" aria-label="B站" title="B站"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" class="zhuzhan-icon"><path fill-rule="evenodd" clip-rule="evenodd" d="M3.73252 2.67094C3.33229 2.28484 3.33229 1.64373 3.73252 1.25764C4.11291 0.890684 4.71552 0.890684 5.09591 1.25764L7.21723 3.30403C7.27749 3.36218 7.32869 3.4261 7.37081 3.49407H10.5789C10.6211 3.4261 10.6723 3.36218 10.7325 3.30403L12.8538 1.25764C13.2342 0.890684 13.8368 0.890684 14.2172 1.25764C14.6175 1.64373 14.6175 2.28484 14.2172 2.67094L13.364 3.49407H14C16.2091 3.49407 18 5.28493 18 7.49407V12.9996C18 15.2087 16.2091 16.9996 14 16.9996H4C1.79086 16.9996 0 15.2087 0 12.9996V7.49406C0 5.28492 1.79086 3.49407 4 3.49407H4.58579L3.73252 2.67094ZM4 5.42343C2.89543 5.42343 2 6.31886 2 7.42343V13.0702C2 14.1748 2.89543 15.0702 4 15.0702H14C15.1046 15.0702 16 14.1748 16 13.0702V7.42343C16 6.31886 15.1046 5.42343 14 5.42343H4ZM5 9.31747C5 8.76519 5.44772 8.31747 6 8.31747C6.55228 8.31747 7 8.76519 7 9.31747V10.2115C7 10.7638 6.55228 11.2115 6 11.2115C5.44772 11.2115 5 10.7638 5 10.2115V9.31747ZM12 8.31747C11.4477 8.31747 11 8.76519 11 9.31747V10.2115C11 10.7638 11.4477 11.2115 12 11.2115C12.5523 11.2115 13 10.7638 13 10.2115V9.31747C13 8.76519 12.5523 8.31747 12 8.31747Z" fill="currentColor"/></svg><span>B站</span></a><a class="social github" href="https://github.com/befoer/tomato-image-scrambler" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg fill="currentColor" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg><span>GitHub</span></a><button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg></button></div></header>
 <div id="img-container">
-<div class="tools"><div class="group"><label class="pick"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 16v5h16v-5M12 16V3m-6 6 6-6 6 6"/></svg>选择图片<input id="ipt" type="file" accept="image/*"></label>
+<div class="tools"><div class="group"><label class="pick"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 16v5h16v-5M12 16V3m-6 6 6-6 6 6"/></svg>选择图片（可多选）<input multiple id="ipt" type="file" accept="image/*"></label>
 <button id="paste"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 5H4v16h16V5h-4M8 3h8v5H8zM8 13h8M8 17h5"/></svg>粘贴</button>
 <button id="re"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg>还原</button></div>
 <div class="auto"><input type="radio" id="auto-none" name="auto-action" value="none"><label for="auto-none">手动处理</label><input type="radio" id="auto-encrypt" name="auto-action" value="encrypt" checked><label for="auto-encrypt">自动混淆</label><input type="radio" id="auto-decrypt" name="auto-action" value="decrypt" ><label for="auto-decrypt">自动解混淆</label></div></div>
+<section id="batch" hidden>
+<div class="row"><h2>批处理</h2><select id="batch-action" aria-label="批处理方式"><option value="auto">按标记自动处理</option><option value="encode">全部混淆</option><option value="decode">全部解混淆</option></select>
+<select id="batch-kind" aria-label="混淆输出"><option value="both">全图 + 预览图</option><option value="full">仅全图混淆</option></select>
+<button id="batch-start">开始处理</button><button id="batch-stop" hidden>停止</button>
+<button id="batch-export" disabled>下载 ZIP</button><button id="batch-clear">清空队列</button></div>
+<p id="batch-info" role="status"></p><progress id="batch-progress" value="0"></progress>
+<details><summary id="batch-count">文件列表</summary><ol id="batch-list"></ol></details></section>
 <div class="grid">
 <article><div class="top"><div class="row"><span class="index">01</span><h2 id="full-title">全图混淆</h2></div><div class="exports"><button class="copy" id="copy-standard" title="复制全图混淆图" aria-label="复制全图混淆图" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H3V3H16V5"/></svg><span>复制</span></button><button id="standard">↓ 保存全图</button></div></div>
-<div class="well"><img id="full-img" hidden alt="全图混淆结果"><button class="empty" id="left-empty"><span class="sprite"><svg aria-hidden="true" viewBox="-2 -1 20 18" shape-rendering="crispEdges"><rect x="4" y="1" width="1" height="1" fill="#88bd46"/><rect x="8" y="0" width="1" height="1" fill="#88bd46"/><rect x="1" y="0" width="1" height="1" fill="#88bd46"/><rect x="4" y="2" width="1" height="1" fill="#88bd46"/><rect x="5" y="2" width="1" height="1" fill="#88bd46"/><rect x="6" y="2" width="1" height="1" fill="#88bd46"/><rect x="7" y="1" width="1" height="1" fill="#88bd46"/><rect x="10" y="0" width="1" height="1" fill="#88bd46"/><rect x="2" y="1" width="1" height="1" fill="#88bd46"/><rect x="3" y="1" width="1" height="1" fill="#88bd46"/><rect x="4" y="3" width="1" height="1" fill="#88bd46"/><rect x="5" y="3" width="1" height="1" fill="#dbff66"/><rect x="6" y="3" width="1" height="1" fill="#88bd46"/><rect x="7" y="2" width="1" height="1" fill="#88bd46"/><rect x="8" y="2" width="1" height="1" fill="#88bd46"/><rect x="9" y="2" width="1" height="1" fill="#88bd46"/><rect x="4" y="2" width="1" height="1" fill="#ff594d"/><rect x="5" y="2" width="1" height="1" fill="#ff594d"/><rect x="6" y="2" width="1" height="1" fill="#88bd46"/><rect x="7" y="4" width="1" height="1" fill="#88bd46"/><rect x="8" y="4" width="1" height="1" fill="#ff594d"/><rect x="9" y="4" width="1" height="1" fill="#ff594d"/><rect x="10" y="3" width="1" height="1" fill="#88bd46"/><rect x="11" y="3" width="1" height="1" fill="#88bd46"/><rect x="12" y="3" width="1" height="1" fill="#ff594d"/><rect x="13" y="2" width="1" height="1" fill="#ff594d"/><rect x="3" y="5" width="1" height="1" fill="#ff594d"/><rect x="4" y="3" width="1" height="1" fill="#ff594d"/><rect x="5" y="3" width="1" height="1" fill="#ff594d"/><rect x="6" y="3" width="1" height="1" fill="#ff594d"/><rect x="7" y="5" width="1" height="1" fill="#ff594d"/><rect x="8" y="5" width="1" height="1" fill="#ff594d"/><rect x="9" y="5" width="1" height="1" fill="#ff594d"/><rect x="10" y="4" width="1" height="1" fill="#ff594d"/><rect x="11" y="4" width="1" height="1" fill="#ff594d"/><rect x="12" y="4" width="1" height="1" fill="#ff594d"/><rect x="13" y="3" width="1" height="1" fill="#ff594d"/><rect x="14" y="3" width="1" height="1" fill="#ff594d"/><rect x="2" y="6" width="1" height="1" fill="#ff594d"/><rect x="3" y="6" width="1" height="1" fill="#ffb591"/><rect x="4" y="4" width="1" height="1" fill="#ffb591"/><rect x="5" y="4" width="1" height="1" fill="#ff594d"/><rect x="6" y="4" width="1" height="1" fill="#ff594d"/><rect x="7" y="6" width="1" height="1" fill="#ff594d"/><rect x="8" y="6" width="1" height="1" fill="#ff594d"/><rect x="9" y="6" width="1" height="1" fill="#ff594d"/><rect x="10" y="5" width="1" height="1" fill="#ff594d"/><rect x="11" y="5" width="1" height="1" fill="#ff594d"/><rect x="12" y="5" width="1" height="1" fill="#ff594d"/><rect x="13" y="4" width="1" height="1" fill="#ff594d"/><rect x="14" y="4" width="1" height="1" fill="#ff594d"/><rect x="15" y="4" width="1" height="1" fill="#bd303d"/><rect x="0" y="7" width="1" height="1" fill="#ff594d"/><rect x="1" y="7" width="1" height="1" fill="#ffb591"/><rect x="2" y="5" width="1" height="1" fill="#ff594d"/><rect x="3" y="5" width="1" height="1" fill="#ff594d"/><rect x="4" y="5" width="1" height="1" fill="#ff594d"/><rect x="5" y="7" width="1" height="1" fill="#ff594d"/><rect x="6" y="7" width="1" height="1" fill="#ff594d"/><rect x="7" y="7" width="1" height="1" fill="#ff594d"/><rect x="8" y="6" width="1" height="1" fill="#ff594d"/><rect x="9" y="6" width="1" height="1" fill="#ff594d"/><rect x="10" y="6" width="1" height="1" fill="#ff594d"/><rect x="11" y="5" width="1" height="1" fill="#ff594d"/><rect x="12" y="5" width="1" height="1" fill="#ff594d"/><rect x="13" y="5" width="1" height="1" fill="#bd303d"/><rect x="-1" y="8" width="1" height="1" fill="#ff594d"/><rect x="0" y="8" width="1" height="1" fill="#ff594d"/><rect x="1" y="8" width="1" height="1" fill="#ff594d"/><rect x="2" y="6" width="1" height="1" fill="#ff594d"/><rect x="3" y="6" width="1" height="1" fill="#fff4d8"/><rect x="4" y="6" width="1" height="1" fill="#ff594d"/><rect x="5" y="8" width="1" height="1" fill="#ff594d"/><rect x="6" y="8" width="1" height="1" fill="#ff594d"/><rect x="7" y="8" width="1" height="1" fill="#ff594d"/><rect x="8" y="7" width="1" height="1" fill="#ff594d"/><rect x="9" y="7" width="1" height="1" fill="#ff594d"/><rect x="10" y="7" width="1" height="1" fill="#fff4d8"/><rect x="11" y="6" width="1" height="1" fill="#ff594d"/><rect x="12" y="6" width="1" height="1" fill="#ff594d"/><rect x="13" y="6" width="1" height="1" fill="#ff594d"/><rect x="14" y="8" width="1" height="1" fill="#bd303d"/><rect x="-1" y="9" width="1" height="1" fill="#ff594d"/><rect x="0" y="9" width="1" height="1" fill="#ff594d"/><rect x="1" y="9" width="1" height="1" fill="#ff594d"/><rect x="2" y="7" width="1" height="1" fill="#ff594d"/><rect x="3" y="7" width="1" height="1" fill="#fff4d8"/><rect x="4" y="7" width="1" height="1" fill="#fff4d8"/><rect x="5" y="9" width="1" height="1" fill="#fff4d8"/><rect x="6" y="9" width="1" height="1" fill="#fff4d8"/><rect x="7" y="9" width="1" height="1" fill="#fff4d8"/><rect x="8" y="8" width="1" height="1" fill="#fff4d8"/><rect x="9" y="8" width="1" height="1" fill="#fff4d8"/><rect x="10" y="8" width="1" height="1" fill="#fff4d8"/><rect x="11" y="7" width="1" height="1" fill="#ff594d"/><rect x="12" y="7" width="1" height="1" fill="#ff594d"/><rect x="13" y="7" width="1" height="1" fill="#ff594d"/><rect x="14" y="9" width="1" height="1" fill="#bd303d"/><rect x="2" y="10" width="1" height="1" fill="#ff594d"/><rect x="3" y="10" width="1" height="1" fill="#ff594d"/><rect x="4" y="10" width="1" height="1" fill="#ff594d"/><rect x="5" y="8" width="1" height="1" fill="#ff594d"/><rect x="6" y="8" width="1" height="1" fill="#fff4d8"/><rect x="7" y="8" width="1" height="1" fill="#271d28"/><rect x="8" y="10" width="1" height="1" fill="#fff4d8"/><rect x="9" y="10" width="1" height="1" fill="#fff4d8"/><rect x="10" y="10" width="1" height="1" fill="#fff4d8"/><rect x="11" y="9" width="1" height="1" fill="#271d28"/><rect x="12" y="9" width="1" height="1" fill="#fff4d8"/><rect x="13" y="9" width="1" height="1" fill="#fff4d8"/><rect x="14" y="8" width="1" height="1" fill="#ff594d"/><rect x="15" y="8" width="1" height="1" fill="#ff594d"/><rect x="16" y="8" width="1" height="1" fill="#bd303d"/><rect x="2" y="11" width="1" height="1" fill="#ff594d"/><rect x="3" y="11" width="1" height="1" fill="#ff594d"/><rect x="4" y="11" width="1" height="1" fill="#ff594d"/><rect x="5" y="9" width="1" height="1" fill="#ff594d"/><rect x="6" y="9" width="1" height="1" fill="#fff4d8"/><rect x="7" y="9" width="1" height="1" fill="#fff4d8"/><rect x="8" y="11" width="1" height="1" fill="#fff4d8"/><rect x="9" y="11" width="1" height="1" fill="#271d28"/><rect x="10" y="11" width="1" height="1" fill="#fff4d8"/><rect x="11" y="10" width="1" height="1" fill="#fff4d8"/><rect x="12" y="10" width="1" height="1" fill="#fff4d8"/><rect x="13" y="10" width="1" height="1" fill="#fff4d8"/><rect x="14" y="9" width="1" height="1" fill="#ff594d"/><rect x="15" y="9" width="1" height="1" fill="#ff594d"/><rect x="16" y="9" width="1" height="1" fill="#bd303d"/><rect x="17" y="11" width="1" height="1" fill="#bd303d"/><rect x="3" y="12" width="1" height="1" fill="#ff594d"/><rect x="4" y="12" width="1" height="1" fill="#ff594d"/><rect x="5" y="10" width="1" height="1" fill="#ff594d"/><rect x="6" y="10" width="1" height="1" fill="#ffa0a2"/><rect x="7" y="10" width="1" height="1" fill="#fff4d8"/><rect x="8" y="12" width="1" height="1" fill="#fff4d8"/><rect x="9" y="12" width="1" height="1" fill="#fff4d8"/><rect x="10" y="12" width="1" height="1" fill="#fff4d8"/><rect x="11" y="11" width="1" height="1" fill="#fff4d8"/><rect x="12" y="11" width="1" height="1" fill="#ffa0a2"/><rect x="13" y="11" width="1" height="1" fill="#fff4d8"/><rect x="14" y="10" width="1" height="1" fill="#ff594d"/><rect x="15" y="10" width="1" height="1" fill="#bd303d"/><rect x="16" y="10" width="1" height="1" fill="#bd303d"/><rect x="1" y="13" width="1" height="1" fill="#ff594d"/><rect x="2" y="13" width="1" height="1" fill="#bd303d"/><rect x="3" y="11" width="1" height="1" fill="#ff594d"/><rect x="4" y="11" width="1" height="1" fill="#ff594d"/><rect x="5" y="11" width="1" height="1" fill="#ff594d"/><rect x="6" y="13" width="1" height="1" fill="#ff594d"/><rect x="7" y="13" width="1" height="1" fill="#ff594d"/><rect x="8" y="13" width="1" height="1" fill="#ff594d"/><rect x="9" y="12" width="1" height="1" fill="#ff594d"/><rect x="10" y="12" width="1" height="1" fill="#ff594d"/><rect x="11" y="12" width="1" height="1" fill="#ff594d"/><rect x="12" y="11" width="1" height="1" fill="#ff594d"/><rect x="13" y="11" width="1" height="1" fill="#bd303d"/><rect x="14" y="11" width="1" height="1" fill="#bd303d"/><rect x="2" y="14" width="1" height="1" fill="#ff594d"/><rect x="3" y="12" width="1" height="1" fill="#bd303d"/><rect x="4" y="12" width="1" height="1" fill="#bd303d"/><rect x="5" y="12" width="1" height="1" fill="#ff594d"/><rect x="6" y="14" width="1" height="1" fill="#ff594d"/><rect x="7" y="14" width="1" height="1" fill="#ff594d"/><rect x="8" y="14" width="1" height="1" fill="#ff594d"/><rect x="9" y="13" width="1" height="1" fill="#ff594d"/><rect x="10" y="13" width="1" height="1" fill="#ff594d"/><rect x="11" y="13" width="1" height="1" fill="#bd303d"/><rect x="12" y="12" width="1" height="1" fill="#bd303d"/><rect x="13" y="12" width="1" height="1" fill="#bd303d"/><rect x="4" y="13" width="1" height="1" fill="#bd303d"/><rect x="5" y="13" width="1" height="1" fill="#bd303d"/><rect x="6" y="15" width="1" height="1" fill="#bd303d"/><rect x="7" y="15" width="1" height="1" fill="#bd303d"/><rect x="8" y="15" width="1" height="1" fill="#bd303d"/><rect x="9" y="14" width="1" height="1" fill="#bd303d"/><rect x="10" y="14" width="1" height="1" fill="#bd303d"/><rect x="11" y="14" width="1" height="1" fill="#bd303d"/></svg></span><b>选择或拖入图片</b>也可按 Ctrl + V 粘贴</button></div>
+<div class="well"><img id="full-img" hidden alt="全图混淆结果"><button class="empty" id="left-empty"><span class="sprite"><svg aria-hidden="true" viewBox="-2 -1 20 18" shape-rendering="crispEdges"><rect x="4" y="1" width="1" height="1" fill="#88bd46"/><rect x="8" y="0" width="1" height="1" fill="#88bd46"/><rect x="1" y="0" width="1" height="1" fill="#88bd46"/><rect x="4" y="2" width="1" height="1" fill="#88bd46"/><rect x="5" y="2" width="1" height="1" fill="#88bd46"/><rect x="6" y="2" width="1" height="1" fill="#88bd46"/><rect x="7" y="1" width="1" height="1" fill="#88bd46"/><rect x="10" y="0" width="1" height="1" fill="#88bd46"/><rect x="2" y="1" width="1" height="1" fill="#88bd46"/><rect x="3" y="1" width="1" height="1" fill="#88bd46"/><rect x="4" y="3" width="1" height="1" fill="#88bd46"/><rect x="5" y="3" width="1" height="1" fill="#dbff66"/><rect x="6" y="3" width="1" height="1" fill="#88bd46"/><rect x="7" y="2" width="1" height="1" fill="#88bd46"/><rect x="8" y="2" width="1" height="1" fill="#88bd46"/><rect x="9" y="2" width="1" height="1" fill="#88bd46"/><rect x="4" y="2" width="1" height="1" fill="#ff594d"/><rect x="5" y="2" width="1" height="1" fill="#ff594d"/><rect x="6" y="2" width="1" height="1" fill="#88bd46"/><rect x="7" y="4" width="1" height="1" fill="#88bd46"/><rect x="8" y="4" width="1" height="1" fill="#ff594d"/><rect x="9" y="4" width="1" height="1" fill="#ff594d"/><rect x="10" y="3" width="1" height="1" fill="#88bd46"/><rect x="11" y="3" width="1" height="1" fill="#88bd46"/><rect x="12" y="3" width="1" height="1" fill="#ff594d"/><rect x="13" y="2" width="1" height="1" fill="#ff594d"/><rect x="3" y="5" width="1" height="1" fill="#ff594d"/><rect x="4" y="3" width="1" height="1" fill="#ff594d"/><rect x="5" y="3" width="1" height="1" fill="#ff594d"/><rect x="6" y="3" width="1" height="1" fill="#ff594d"/><rect x="7" y="5" width="1" height="1" fill="#ff594d"/><rect x="8" y="5" width="1" height="1" fill="#ff594d"/><rect x="9" y="5" width="1" height="1" fill="#ff594d"/><rect x="10" y="4" width="1" height="1" fill="#ff594d"/><rect x="11" y="4" width="1" height="1" fill="#ff594d"/><rect x="12" y="4" width="1" height="1" fill="#ff594d"/><rect x="13" y="3" width="1" height="1" fill="#ff594d"/><rect x="14" y="3" width="1" height="1" fill="#ff594d"/><rect x="2" y="6" width="1" height="1" fill="#ff594d"/><rect x="3" y="6" width="1" height="1" fill="#ffb591"/><rect x="4" y="4" width="1" height="1" fill="#ffb591"/><rect x="5" y="4" width="1" height="1" fill="#ff594d"/><rect x="6" y="4" width="1" height="1" fill="#ff594d"/><rect x="7" y="6" width="1" height="1" fill="#ff594d"/><rect x="8" y="6" width="1" height="1" fill="#ff594d"/><rect x="9" y="6" width="1" height="1" fill="#ff594d"/><rect x="10" y="5" width="1" height="1" fill="#ff594d"/><rect x="11" y="5" width="1" height="1" fill="#ff594d"/><rect x="12" y="5" width="1" height="1" fill="#ff594d"/><rect x="13" y="4" width="1" height="1" fill="#ff594d"/><rect x="14" y="4" width="1" height="1" fill="#ff594d"/><rect x="15" y="4" width="1" height="1" fill="#bd303d"/><rect x="0" y="7" width="1" height="1" fill="#ff594d"/><rect x="1" y="7" width="1" height="1" fill="#ffb591"/><rect x="2" y="5" width="1" height="1" fill="#ff594d"/><rect x="3" y="5" width="1" height="1" fill="#ff594d"/><rect x="4" y="5" width="1" height="1" fill="#ff594d"/><rect x="5" y="7" width="1" height="1" fill="#ff594d"/><rect x="6" y="7" width="1" height="1" fill="#ff594d"/><rect x="7" y="7" width="1" height="1" fill="#ff594d"/><rect x="8" y="6" width="1" height="1" fill="#ff594d"/><rect x="9" y="6" width="1" height="1" fill="#ff594d"/><rect x="10" y="6" width="1" height="1" fill="#ff594d"/><rect x="11" y="5" width="1" height="1" fill="#ff594d"/><rect x="12" y="5" width="1" height="1" fill="#ff594d"/><rect x="13" y="5" width="1" height="1" fill="#bd303d"/><rect x="-1" y="8" width="1" height="1" fill="#ff594d"/><rect x="0" y="8" width="1" height="1" fill="#ff594d"/><rect x="1" y="8" width="1" height="1" fill="#ff594d"/><rect x="2" y="6" width="1" height="1" fill="#ff594d"/><rect x="3" y="6" width="1" height="1" fill="#fff4d8"/><rect x="4" y="6" width="1" height="1" fill="#ff594d"/><rect x="5" y="8" width="1" height="1" fill="#ff594d"/><rect x="6" y="8" width="1" height="1" fill="#ff594d"/><rect x="7" y="8" width="1" height="1" fill="#ff594d"/><rect x="8" y="7" width="1" height="1" fill="#ff594d"/><rect x="9" y="7" width="1" height="1" fill="#ff594d"/><rect x="10" y="7" width="1" height="1" fill="#fff4d8"/><rect x="11" y="6" width="1" height="1" fill="#ff594d"/><rect x="12" y="6" width="1" height="1" fill="#ff594d"/><rect x="13" y="6" width="1" height="1" fill="#ff594d"/><rect x="14" y="8" width="1" height="1" fill="#bd303d"/><rect x="-1" y="9" width="1" height="1" fill="#ff594d"/><rect x="0" y="9" width="1" height="1" fill="#ff594d"/><rect x="1" y="9" width="1" height="1" fill="#ff594d"/><rect x="2" y="7" width="1" height="1" fill="#ff594d"/><rect x="3" y="7" width="1" height="1" fill="#fff4d8"/><rect x="4" y="7" width="1" height="1" fill="#fff4d8"/><rect x="5" y="9" width="1" height="1" fill="#fff4d8"/><rect x="6" y="9" width="1" height="1" fill="#fff4d8"/><rect x="7" y="9" width="1" height="1" fill="#fff4d8"/><rect x="8" y="8" width="1" height="1" fill="#fff4d8"/><rect x="9" y="8" width="1" height="1" fill="#fff4d8"/><rect x="10" y="8" width="1" height="1" fill="#fff4d8"/><rect x="11" y="7" width="1" height="1" fill="#ff594d"/><rect x="12" y="7" width="1" height="1" fill="#ff594d"/><rect x="13" y="7" width="1" height="1" fill="#ff594d"/><rect x="14" y="9" width="1" height="1" fill="#bd303d"/><rect x="2" y="10" width="1" height="1" fill="#ff594d"/><rect x="3" y="10" width="1" height="1" fill="#ff594d"/><rect x="4" y="10" width="1" height="1" fill="#ff594d"/><rect x="5" y="8" width="1" height="1" fill="#ff594d"/><rect x="6" y="8" width="1" height="1" fill="#fff4d8"/><rect x="7" y="8" width="1" height="1" fill="#271d28"/><rect x="8" y="10" width="1" height="1" fill="#fff4d8"/><rect x="9" y="10" width="1" height="1" fill="#fff4d8"/><rect x="10" y="10" width="1" height="1" fill="#fff4d8"/><rect x="11" y="9" width="1" height="1" fill="#271d28"/><rect x="12" y="9" width="1" height="1" fill="#fff4d8"/><rect x="13" y="9" width="1" height="1" fill="#fff4d8"/><rect x="14" y="8" width="1" height="1" fill="#ff594d"/><rect x="15" y="8" width="1" height="1" fill="#ff594d"/><rect x="16" y="8" width="1" height="1" fill="#bd303d"/><rect x="2" y="11" width="1" height="1" fill="#ff594d"/><rect x="3" y="11" width="1" height="1" fill="#ff594d"/><rect x="4" y="11" width="1" height="1" fill="#ff594d"/><rect x="5" y="9" width="1" height="1" fill="#ff594d"/><rect x="6" y="9" width="1" height="1" fill="#fff4d8"/><rect x="7" y="9" width="1" height="1" fill="#fff4d8"/><rect x="8" y="11" width="1" height="1" fill="#fff4d8"/><rect x="9" y="11" width="1" height="1" fill="#271d28"/><rect x="10" y="11" width="1" height="1" fill="#fff4d8"/><rect x="11" y="10" width="1" height="1" fill="#fff4d8"/><rect x="12" y="10" width="1" height="1" fill="#fff4d8"/><rect x="13" y="10" width="1" height="1" fill="#fff4d8"/><rect x="14" y="9" width="1" height="1" fill="#ff594d"/><rect x="15" y="9" width="1" height="1" fill="#ff594d"/><rect x="16" y="9" width="1" height="1" fill="#bd303d"/><rect x="17" y="11" width="1" height="1" fill="#bd303d"/><rect x="3" y="12" width="1" height="1" fill="#ff594d"/><rect x="4" y="12" width="1" height="1" fill="#ff594d"/><rect x="5" y="10" width="1" height="1" fill="#ff594d"/><rect x="6" y="10" width="1" height="1" fill="#ffa0a2"/><rect x="7" y="10" width="1" height="1" fill="#fff4d8"/><rect x="8" y="12" width="1" height="1" fill="#fff4d8"/><rect x="9" y="12" width="1" height="1" fill="#fff4d8"/><rect x="10" y="12" width="1" height="1" fill="#fff4d8"/><rect x="11" y="11" width="1" height="1" fill="#fff4d8"/><rect x="12" y="11" width="1" height="1" fill="#ffa0a2"/><rect x="13" y="11" width="1" height="1" fill="#fff4d8"/><rect x="14" y="10" width="1" height="1" fill="#ff594d"/><rect x="15" y="10" width="1" height="1" fill="#bd303d"/><rect x="16" y="10" width="1" height="1" fill="#bd303d"/><rect x="1" y="13" width="1" height="1" fill="#ff594d"/><rect x="2" y="13" width="1" height="1" fill="#bd303d"/><rect x="3" y="11" width="1" height="1" fill="#ff594d"/><rect x="4" y="11" width="1" height="1" fill="#ff594d"/><rect x="5" y="11" width="1" height="1" fill="#ff594d"/><rect x="6" y="13" width="1" height="1" fill="#ff594d"/><rect x="7" y="13" width="1" height="1" fill="#ff594d"/><rect x="8" y="13" width="1" height="1" fill="#ff594d"/><rect x="9" y="12" width="1" height="1" fill="#ff594d"/><rect x="10" y="12" width="1" height="1" fill="#ff594d"/><rect x="11" y="12" width="1" height="1" fill="#ff594d"/><rect x="12" y="11" width="1" height="1" fill="#ff594d"/><rect x="13" y="11" width="1" height="1" fill="#bd303d"/><rect x="14" y="11" width="1" height="1" fill="#bd303d"/><rect x="2" y="14" width="1" height="1" fill="#ff594d"/><rect x="3" y="12" width="1" height="1" fill="#bd303d"/><rect x="4" y="12" width="1" height="1" fill="#bd303d"/><rect x="5" y="12" width="1" height="1" fill="#ff594d"/><rect x="6" y="14" width="1" height="1" fill="#ff594d"/><rect x="7" y="14" width="1" height="1" fill="#ff594d"/><rect x="8" y="14" width="1" height="1" fill="#ff594d"/><rect x="9" y="13" width="1" height="1" fill="#ff594d"/><rect x="10" y="13" width="1" height="1" fill="#ff594d"/><rect x="11" y="13" width="1" height="1" fill="#bd303d"/><rect x="12" y="12" width="1" height="1" fill="#bd303d"/><rect x="13" y="12" width="1" height="1" fill="#bd303d"/><rect x="4" y="13" width="1" height="1" fill="#bd303d"/><rect x="5" y="13" width="1" height="1" fill="#bd303d"/><rect x="6" y="15" width="1" height="1" fill="#bd303d"/><rect x="7" y="15" width="1" height="1" fill="#bd303d"/><rect x="8" y="15" width="1" height="1" fill="#bd303d"/><rect x="9" y="14" width="1" height="1" fill="#bd303d"/><rect x="10" y="14" width="1" height="1" fill="#bd303d"/><rect x="11" y="14" width="1" height="1" fill="#bd303d"/></svg></span><b>选择或拖入多张图片</b>也可按 Ctrl + V 粘贴</button></div>
 <div class="caption"><span id="full-status">标准混淆 · 可完整还原</span><span class="micro">FULL / PNG</span></div></article>
 <article><div class="top"><div class="row"><span class="index">02</span><h2 id="right-title">预览图</h2></div><div class="exports"><button class="copy" id="copy-save" title="复制右侧图片" aria-label="复制右侧图片" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H3V3H16V5"/></svg><span>复制</span></button><button id="save">保存预览图</button></div></div>
 <div class="well"><div id="stage" hidden><img id="display-img" style="display:none" draggable="false" alt="预览"><canvas id="overlay" hidden></canvas><canvas id="peek" hidden></canvas></div>
@@ -4599,7 +4619,9 @@ async function display(blob, info, processed, outputs=null, prior=null) {
 }
 
 function openFile(file, restore=false) {
-    return run(async()=>{
+    return run(()=>loadInput(file,restore))
+}
+async function loadInput(file,restore=false,batchAction=null) {
         const metadata = await extractPngMetadata(file) || {}
         const info = metadata[key]
         const marker=metadata[fullKey]
@@ -4621,6 +4643,13 @@ function openFile(file, restore=false) {
         const full=marker==='gilbert-v1-'+img.naturalWidth+'x'+img.naturalHeight
         const legacy=originalImageFormat==='png' && /_标准混淆(?: \(\d+\))?\.png$/i.test(file.name||'')
         showInputStatus(info,full,legacy,marker)
+        if(batchAction){
+            if(batchAction==='decode' || (batchAction==='auto' && (info!==undefined || full || legacy))){
+                await transform(true)
+                return '已解开一层'
+            }
+            return batchEncode()
+        }
         if(action==='encrypt' && (info!==undefined || full || legacy)){
             el('auto-decrypt').checked=true
             await transform(true)
@@ -4631,7 +4660,6 @@ function openFile(file, restore=false) {
         if (editing() && faceMode()) await detectFaces()
         refresh()
         if (action === 'encrypt' && !saved && (!editing() || regions().length)) await transform(false)
-    })
 }
 
 // 用像素中心的扫描线交点生成选区，避免不同浏览器的抗锯齿差异。
@@ -4752,9 +4780,9 @@ async function transform(reverse) {
 }
 
 el('ipt').onchange=e=>{
-    const file=e.target.files[0]
+    const files=Array.from(e.target.files)
     e.target.value=''
-    if(file) openFile(file)
+    acceptFiles(files)
 }
 // 连续操作固定读标准图，避免预览图上的打码或保留区进入下一层。
 async function step(reverse){
@@ -4911,16 +4939,19 @@ async function copyOutput(standard){
 }
 el('copy-standard').onclick=()=>copyOutput(true)
 el('copy-save').onclick=()=>copyOutput(false)
-function saveOutput(standard){
-    const blob=standard?pair?.standard:current
-    if(!blob || !result) return
+function outputName(standard,blob){
     const name=original.name || '图片'
     const dot=name.lastIndexOf('.')
     const base=dot>0?name.slice(0,dot):name
     const suffix=standard?'标准混淆':pair?'预览':lastStep==='encrypt'?'混淆':'解混淆'
+    return base+'_'+suffix+(blob.type==='image/png'?'.png':'.jpg')
+}
+function saveOutput(standard){
+    const blob=standard?pair?.standard:current
+    if(!blob || !result) return
     const link=document.createElement('a')
     link.href=URL.createObjectURL(blob)
-    link.download=base+'_'+suffix+(blob.type==='image/png'?'.png':'.jpg')
+    link.download=outputName(standard,blob)
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
@@ -5246,7 +5277,7 @@ async function pasteFromClipboard() {
             for (const type of item.types) {
                 if (type.startsWith('image/')) {
                     const blob = await item.getType(type)
-                    openFile(blob)
+                    acceptFiles([blob])
                     return true
                 }
             }
@@ -5276,7 +5307,7 @@ document.addEventListener('paste', (e) => {
             e.preventDefault()
             const blob = items[i].getAsFile()
             if (blob) {
-                openFile(blob)
+                acceptFiles([blob])
             }
             break
         }
@@ -5322,14 +5353,7 @@ imgContainer.addEventListener('drop', (e) => {
     const files = e.dataTransfer?.files
     if (!files || files.length === 0) return
 
-    // 查找第一个图片文件
-    for (let i = 0; i < files.length; i++) {
-        if (files[i].type.startsWith('image/')) {
-            const file = files[i]
-            openFile(file)
-            break
-        }
-    }
+    acceptFiles(files)
 })
 
 // 整个页面的拖拽事件（全局）
@@ -5355,6 +5379,192 @@ document.addEventListener('drop', (e) => {
     globalDragCounter = 0
     imgContainer.style.outline = 'none'
 })
+</script>
+<script>
+"use strict"
+const batchPanel=el('batch'), batchAction=el('batch-action'), batchKind=el('batch-kind')
+const batchInfo=el('batch-info'), batchProgress=el('batch-progress')
+let queue=[], exportsList=[], stopping=false
+function acceptFiles(files){
+    if(busy) return
+    const images=Array.from(files).filter(f=>f.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(f.name))
+    if(!images.length) return hint('请选择图片文件')
+    if(queue.length && exportsList.length && !confirm('替换当前队列？尚未下载的批处理结果将被清除。')) return
+    if(images.length===1){
+        clearBatch()
+        return openFile(images[0])
+    }
+    exportsList=[]
+    batchPanel.hidden=false
+    el('batch-export').disabled=true
+    el('batch-start').textContent='开始处理'
+    batchAction.value=preferredAction==='decrypt'?'decode':preferredAction==='none'?'encode':'auto'
+    el('batch-list').replaceChildren()
+    queue=images.map(file=>{
+        const row=document.createElement('li'), title=document.createElement('span'), state=document.createElement('small')
+        title.textContent=title.title=file.name
+        state.textContent='等待处理'
+        row.append(title,state)
+        el('batch-list').append(row)
+        return {file,state}
+    })
+    el('batch-count').textContent='文件列表（'+queue.length+'）'
+    batchProgress.max=queue.length
+    batchProgress.value=0
+    batchHelp()
+    openFile(images[0],true)
+}
+function batchHelp(){
+    batchKind.hidden=batchAction.value==='decode'
+    const auto=batchAction.value==='auto'?'有标记或符合旧版文件名的图解开一层，其余图片混淆。':''
+    batchInfo.textContent='已选择 '+queue.length+' 张。'+auto+(batchKind.hidden?'每张解开一层。':batchKind.value==='full'?'仅导出标准全图。':'沿用下方预览设置。未检出人脸或使用手动选区时仅导出标准全图。')
+}
+batchAction.onchange=batchKind.onchange=batchHelp
+el('batch-clear').onclick=()=>{
+    if(exportsList.length && !confirm('清空文件列表和批处理结果？')) return
+    clearBatch()
+}
+function clearBatch(){
+    queue=[];exportsList=[]
+    el('batch-list').replaceChildren()
+    batchPanel.hidden=true
+}
+async function batchEncode(){
+    let reason=''
+    if(batchKind.value==='full') reason='仅全图'
+    else if(mode.value==='manual') reason='仅全图 · 手动选区需逐张处理'
+    else if(faceMode()){
+        try{
+            await detectFaces()
+            if(!faces.length) reason='仅全图 · 未识别人脸'
+        }catch{reason='仅全图 · 检测失败'}
+    }
+    if(reason){
+        await step(false)
+        return reason
+    }
+    await transform(false)
+    if(!pair) throw Error('生成预览失败')
+    return pair.uncovered?'已生成 · 预览覆盖整张原图':'全图 + 预览图'
+}
+function lockBatch(lock){
+    busy=lock
+    for(const node of document.querySelectorAll('.tools,.settings-panel,.bottom,#img-container > .grid')) node.inert=lock
+    for(const id of ['batch-start','batch-clear','batch-action','batch-kind']) el(id).disabled=lock
+    el('batch-export').disabled=lock || !exportsList.length
+    el('batch-stop').hidden=!lock
+    el('batch-stop').disabled=false
+}
+el('batch-stop').onclick=()=>{
+    stopping=true
+    el('batch-stop').disabled=true
+    batchInfo.textContent='处理完当前文件后停止…'
+}
+el('batch-start').onclick=async()=>{
+    if(busy || !queue.length) return
+    clearTimeout(scheduled)
+    stopping=false
+    exportsList=[]
+    lockBatch(true)
+    batchProgress.value=0
+    let failed=0, partial=0
+    for(const item of queue) item.state.textContent='等待处理'
+    try{
+        for(const {file,state} of queue){
+            if(stopping) break
+            state.textContent='处理中'
+            batchInfo.textContent='正在处理 '+(batchProgress.value+1)+' / '+queue.length+' · '+file.name
+            try{
+                const status=await loadInput(file,false,batchAction.value)
+                if(!result || original!==file) throw Error('没有生成结果')
+                if(pair) exportsList.push({name:outputName(true,pair.standard),blob:pair.standard})
+                const name=pair || lastStep==='decrypt'?outputName(false,current):outputName(true,current)
+                exportsList.push({name,blob:current})
+                if(status.startsWith('仅全图 ·')) partial++
+                state.textContent=status
+            }catch(err){
+                failed++
+                state.textContent='失败 · '+err.message
+            }
+            batchProgress.value++
+            await new Promise(resolve=>setTimeout(resolve,10))
+        }
+    }finally{
+        lockBatch(false)
+        el('auto-'+preferredAction).checked=true
+        el('batch-start').textContent='重新处理'
+        batchInfo.textContent=(batchProgress.value<queue.length?'已停止':'处理完成')+' · 成功 '+(batchProgress.value-failed)+' / '+queue.length+' 张，失败 '+failed+' 张，输出 '+exportsList.length+' 个文件。'+(partial?'其中 '+partial+' 张仅生成全图。':'')+'调整参数后请重新处理。'
+        if(failed || partial) batchPanel.querySelector('details').open=true
+    }
+}
+
+// PNG 已经压缩，ZIP 用存储模式逐文件计算 CRC，避免同时展开所有图片。
+const zipTable=Uint32Array.from({length:256},(_,v)=>{
+    for(let i=0;i<8;i++) v=(v>>>1)^((v&1)?0xedb88320:0)
+    return v
+})
+async function createZip(items){
+    const files=[],directory=[],used=new Set(), encoder=new TextEncoder()
+    let offset=0,dirSize=0
+    if(items.length>=65535) throw Error('文件过多，请分批下载')
+    const now=new Date()
+    for(const {name,blob} of items){
+        if(stopping) return null
+        let clean=name.replace(/[\\/:*?"<>|]/g,'_'),unique=clean,n=1
+        while(used.has(unique.toLowerCase())) unique=clean.slice(0,-4)+' ('+(++n)+')'+clean.slice(-4)
+        used.add(unique.toLowerCase())
+        const label=encoder.encode(unique)
+        const local=new Uint8Array(30+label.length), central=new Uint8Array(46+label.length)
+        const lh=new DataView(local.buffer),ch=new DataView(central.buffer)
+        let crc=0xffffffff
+        for(let i=0;i<blob.size;i+=1048576){
+            const bytes=new Uint8Array(await blob.slice(i,i+1048576).arrayBuffer())
+            for(const byte of bytes) crc=zipTable[(crc^byte)&255]^(crc>>>8)
+        }
+        lh.setUint32(0,0x04034b50,true)
+        lh.setUint16(4,20,true)
+        lh.setUint16(6,0x800,true)
+        lh.setUint16(10,(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1),true)
+        lh.setUint16(12,((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate(),true)
+        lh.setUint32(14,crc^0xffffffff,true)
+        lh.setUint32(18,blob.size,true);lh.setUint32(22,blob.size,true)
+        lh.setUint16(26,label.length,true)
+        local.set(label,30)
+        ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true)
+        central.set(local.subarray(4,30),6)
+        ch.setUint32(42,offset,true)
+        central.set(label,46)
+        files.push(local,blob);directory.push(central)
+        offset+=local.length+blob.size
+        dirSize+=central.length
+        if(offset+dirSize+22>=0xffffffff) throw Error('ZIP 超过 4 GB，请分批处理')
+        batchInfo.textContent='正在打包 '+directory.length+' / '+items.length
+    }
+    const end=new DataView(new ArrayBuffer(22))
+    end.setUint32(0,0x06054b50,true)
+    end.setUint16(8,items.length,true);end.setUint16(10,items.length,true)
+    end.setUint32(12,dirSize,true);end.setUint32(16,offset,true)
+    return new Blob([...files,...directory,end.buffer],{type:'application/zip'})
+}
+el('batch-export').onclick=async()=>{
+    if(busy || !exportsList.length) return
+    clearTimeout(scheduled)
+    stopping=false
+    lockBatch(true)
+    const summary=batchInfo.textContent
+    try{
+        const archive=await createZip(exportsList)
+        batchInfo.textContent=summary
+        if(!archive || stopping) return
+        const link=document.createElement('a')
+        link.href=URL.createObjectURL(archive)
+        link.download='小番茄批处理_'+Date.now()+'.zip'
+        link.click()
+        setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+    }catch(err){batchInfo.textContent=err.message}
+    finally{lockBatch(false)}
+}
+
 </script>
 <script type="text/plain" id="embeddedYolo">/*!
  * ONNX Runtime Web v1.17.3

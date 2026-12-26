@@ -234,7 +234,9 @@ async function display(blob, info, processed, outputs=null, prior=null) {
 }
 
 function openFile(file, restore=false) {
-    return run(async()=>{
+    return run(()=>loadInput(file,restore))
+}
+async function loadInput(file,restore=false,batchAction=null) {
         const metadata = await extractPngMetadata(file) || {}
         const info = metadata[key]
         const marker=metadata[fullKey]
@@ -256,6 +258,13 @@ function openFile(file, restore=false) {
         const full=marker==='gilbert-v1-'+img.naturalWidth+'x'+img.naturalHeight
         const legacy=originalImageFormat==='png' && /_标准混淆(?: \(\d+\))?\.png$/i.test(file.name||'')
         showInputStatus(info,full,legacy,marker)
+        if(batchAction){
+            if(batchAction==='decode' || (batchAction==='auto' && (info!==undefined || full || legacy))){
+                await transform(true)
+                return '已解开一层'
+            }
+            return batchEncode()
+        }
         if(action==='encrypt' && (info!==undefined || full || legacy)){
             el('auto-decrypt').checked=true
             await transform(true)
@@ -266,7 +275,6 @@ function openFile(file, restore=false) {
         if (editing() && faceMode()) await detectFaces()
         refresh()
         if (action === 'encrypt' && !saved && (!editing() || regions().length)) await transform(false)
-    })
 }
 
 // 用像素中心的扫描线交点生成选区，避免不同浏览器的抗锯齿差异。
@@ -387,9 +395,9 @@ async function transform(reverse) {
 }
 
 el('ipt').onchange=e=>{
-    const file=e.target.files[0]
+    const files=Array.from(e.target.files)
     e.target.value=''
-    if(file) openFile(file)
+    acceptFiles(files)
 }
 // 连续操作固定读标准图，避免预览图上的打码或保留区进入下一层。
 async function step(reverse){
@@ -546,16 +554,19 @@ async function copyOutput(standard){
 }
 el('copy-standard').onclick=()=>copyOutput(true)
 el('copy-save').onclick=()=>copyOutput(false)
-function saveOutput(standard){
-    const blob=standard?pair?.standard:current
-    if(!blob || !result) return
+function outputName(standard,blob){
     const name=original.name || '图片'
     const dot=name.lastIndexOf('.')
     const base=dot>0?name.slice(0,dot):name
     const suffix=standard?'标准混淆':pair?'预览':lastStep==='encrypt'?'混淆':'解混淆'
+    return base+'_'+suffix+(blob.type==='image/png'?'.png':'.jpg')
+}
+function saveOutput(standard){
+    const blob=standard?pair?.standard:current
+    if(!blob || !result) return
     const link=document.createElement('a')
     link.href=URL.createObjectURL(blob)
-    link.download=base+'_'+suffix+(blob.type==='image/png'?'.png':'.jpg')
+    link.download=outputName(standard,blob)
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
