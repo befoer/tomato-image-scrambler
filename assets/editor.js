@@ -6,6 +6,29 @@ const fullKey='TomatoFull'
 const effect=el('effect')
 const marking=()=>effect.value!=='off'
 
+let encryptedSteps=0, decryptedSteps=0, lastStep=''
+function stepStatus(){
+    const steps=el('steps')
+    steps.hidden=!encryptedSteps && !decryptedSteps
+    steps.textContent='本次操作 · 混淆 '+encryptedSteps+' 次 / 解混淆 '+decryptedSteps+' 次'
+}
+// 只在读入文件时更新，生成预览和逐层操作不改变原文件的识别结果。
+function showInputStatus(raw,full,legacy,marker){
+    const panel=el('face-info')
+    panel.hidden=false
+    if(raw!==undefined){
+        try{
+            const data=JSON.parse(raw)
+            if(data.w!==img.naturalWidth || data.h!==img.naturalHeight ||
+                ![1,2,3].includes(data.v) || !Array.isArray(data.polys) || !data.polys.length)
+                throw Error()
+            const face=data.outside && data.polys.some(p=>[12,36].includes(p.length))
+            panel.textContent=face?'识别到人脸保留信息':'识别到局部混淆信息'
+        }catch{panel.textContent='混淆信息异常'}
+    }else if(full) panel.textContent='识别到全图混淆标记'
+    else if(legacy) panel.textContent='未识别到混淆标记 · 文件名匹配旧版'
+    else panel.textContent=marker===undefined?'未识别到混淆标记':'混淆标记与图片不匹配'
+}
 let pair=null, source=null, scheduled
 function queuePreview(){
     clearTimeout(scheduled)
@@ -54,22 +77,21 @@ function refresh(message) {
     el('stage').hidden=!current
     el('left-empty').hidden=!!current
     el('full-img').hidden=!current
-    el('full-status').textContent=pair?'全图混淆完成 · 可完整还原':current?(result?'解混淆前':'原图 · 等待处理'):'标准混淆 · 可完整还原'
-    el('right-title').textContent=result&&!pair?'还原结果':'预览图'
+    const actionName=lastStep==='encrypt'?'混淆':'解混淆'
+    el('full-status').textContent=pair?'全图混淆完成 · 可完整还原':current?(result?actionName+'前':'原图 · 等待处理'):'标准混淆 · 可完整还原'
+    el('full-title').textContent=result&&!pair?'处理前':'全图混淆'
+    el('right-title').textContent=result&&!pair?actionName+'结果':'预览图'
     const label=effect.selectedOptions[0].textContent
     const summary=faceMode()?'保留人脸，'+label+'其余区域':mode.value==='manual'?'手动选区 · '+label:'全图 · '+label
     el('summary').textContent=summary
-    el('preview-status').textContent=pair?summary:result?'已解混淆':saved?'已加载混淆图':current?'选区预览 · '+summary:'效果可调 · 仅影响右图'
+    el('preview-status').textContent=pair?summary:result?'已'+actionName+'一次':saved?'已加载混淆图':current?'选区预览 · '+summary:'效果可调 · 仅影响右图'
     el('save').textContent=pair?'↓ 保存预览图':result?'↓ 保存结果':'↓ 保存预览图'
-    el('enc').textContent='生成两张图'
-    el('enc').hidden=!!pair || !el('auto-none').checked
+    stepStatus()
     for (const id of ['detect','scaleBox','engine','fadeBox']) el(id).hidden = !edit || !faceMode()
     for (const id of ['undo','clear']) el(id).hidden = !edit
     el('fadeValue').value=el('fade').value+'%'
     el('percent').value = size.value + '%'
-    el('enc').disabled = !current || !!saved || !!pair || (edit && !regions().length)
-    el('dec').hidden=!!pair || result
-    el('dec').disabled = !current || result
+    el('enc').disabled = el('dec').disabled = !current
     el('peek-tip').hidden=el('inspect').hidden=pair?.loss==null
     el('inspect').disabled=false
     el('copy-save').disabled=el('save').disabled = !result
@@ -119,11 +141,11 @@ function refresh(message) {
         }
     }
     if(message) return hint(message)
+    if(result && !pair) return hint('当前结果在右侧。可以继续逐层处理，点击还原返回上传图。')
     if(pair?.uncovered) return hint('保留区域已覆盖全图，右侧预览将显示完整原图。')
     if(pair) return hint(pair.marked?'已生成两张 PNG。打码预览图不可逆，请保留全图混淆图用于解混淆。':
         pair.loss!=null?'已生成两张 PNG。普通小番茄可完整解开标准图，解开预览图约有 '+pair.loss+'% 的像素不同。本页可完整还原预览图原文件。':'两张 PNG 已生成。请使用标准混淆图进行通用解混淆。')
     if(saved) return hint('已识别局部混淆信息，可直接解混淆。')
-    if(result) return hint('解混淆完成，可保存图片或点击还原。')
     if(!current) return hint('每次混淆同时生成标准全图混淆图和预览图。设置仅影响预览图。')
     if(!edit) return hint(marking()?'预览图将全图打码。':'当前预览范围为全图，两张图的画面相同。')
     if(!regions().length) return hint(faceMode()?'未检测到人脸，请框选保留区域或切换预览范围。':'请拖动框选要处理的区域。')
@@ -184,7 +206,7 @@ async function detectContours() {
     }
 }
 
-async function display(blob, info, processed, outputs=null) {
+async function display(blob, info, processed, outputs=null, prior=null) {
     const url = URL.createObjectURL(blob)
     const probe = new Image()
     probe.src = url
@@ -196,8 +218,9 @@ async function display(blob, info, processed, outputs=null) {
 
     const full=el('full-img')
     if(full.src) URL.revokeObjectURL(full.src)
-    full.src=URL.createObjectURL(outputs?.standard || (processed ? current : blob))
+    full.src=URL.createObjectURL(outputs?.standard || (processed ? (prior || current) : blob))
     await full.decode()
+    if(outputs && !pair){encryptedSteps=1;lastStep='encrypt'}
     pair = outputs
     current = blob
     saved = info
@@ -217,6 +240,8 @@ function openFile(file, restore=false) {
         const marker=metadata[fullKey]
         delete metadata[fullKey]
         delete metadata[key]
+        encryptedSteps=decryptedSteps=0
+        lastStep=''
         await display(file,info === undefined ? null : {raw:info},false)
         original = file
         source=new Image()
@@ -230,16 +255,17 @@ function openFile(file, restore=false) {
         const action=restore?'none':preferredAction
         const full=marker==='gilbert-v1-'+img.naturalWidth+'x'+img.naturalHeight
         const legacy=originalImageFormat==='png' && /_标准混淆(?: \(\d+\))?\.png$/i.test(file.name||'')
+        showInputStatus(info,full,legacy,marker)
         if(action==='encrypt' && (info!==undefined || full || legacy)){
             el('auto-decrypt').checked=true
             await transform(true)
-            hint((legacy && !full && !saved && info===undefined?'按旧版文件名识别':'已识别混淆标记')+'，已自动解混淆。下一张普通图片仍按自动混淆处理。')
+            hint('已自动解开一层。如仍有混淆，可继续点击「解混淆」。')
             return
         }
         if (action === 'decrypt') return transform(true)
         if (editing() && faceMode()) await detectFaces()
         refresh()
-        if (action === 'encrypt' && !el('enc').disabled) await transform(false)
+        if (action === 'encrypt' && !saved && (!editing() || regions().length)) await transform(false)
     })
 }
 
@@ -342,7 +368,7 @@ async function transform(reverse) {
     }
     ctx.putImageData(data,0,0)
     let blob, record=null
-    if(info || originalImageFormat==='png'){
+    if(reverse || info || originalImageFormat==='png'){
         const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
         if (!png) throw Error('无法生成 PNG')
         const metadata={...originalPngMetadata}
@@ -356,6 +382,7 @@ async function transform(reverse) {
         const url=injectExifToDataUrl(canvas.toDataURL('image/jpeg',.95),originalExifData)
         blob=await (await fetch(url)).blob()
     }
+    if(reverse){decryptedSteps++;lastStep="decrypt"}
     await display(blob,record,true,outputs)
 }
 
@@ -364,8 +391,38 @@ el('ipt').onchange=e=>{
     e.target.value=''
     if(file) openFile(file)
 }
-el('enc').onclick=()=>run(()=>transform(false))
-el('dec').onclick=()=>{if(current && !result) run(()=>transform(true))}
+// 连续操作固定读标准图，避免预览图上的打码或保留区进入下一层。
+async function step(reverse){
+    if(!current) return
+    if(!reverse && !result && !saved && (mode.value==='all'||regions().length)) return transform(false)
+    if(reverse && !pair && saved) return transform(true)
+    const input=pair?el('full-img'):img
+    const w=input.naturalWidth,h=input.naturalHeight
+    const canvas=document.createElement('canvas')
+    canvas.width=w;canvas.height=h
+    const ctx=canvas.getContext('2d')
+    ctx.drawImage(input,0,0)
+    const frame=ctx.getImageData(0,0,w,h)
+    const dst=new Uint32Array(frame.data.buffer),src=dst.slice()
+    const order=gilbert2d(w,h),n=order.length
+    const shift=Math.round((Math.sqrt(5)-1)/2*w*h)
+    for(let i=0;i<n;i++){
+        const a=order[i],b=order[(i+shift)%n]
+        if(reverse) dst[a]=src[b]
+        else dst[b]=src[a]
+    }
+    ctx.putImageData(frame,0,0)
+    const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
+    if(!png) throw Error('生成图片失败')
+    if(reverse){decryptedSteps++;lastStep='decrypt'}
+    else{encryptedSteps++;lastStep='encrypt'}
+    const meta={...originalPngMetadata}
+    if(encryptedSteps>decryptedSteps || !reverse) meta[fullKey]='gilbert-v1-'+w+'x'+h
+    const blob=await injectPngMetadata(png,meta)
+    await display(blob,null,true,null,pair?.standard)
+}
+el('enc').onclick=()=>run(()=>step(false))
+el('dec').onclick=()=>run(()=>step(true))
 
 // 对导出的预览像素执行一次原版逆置换，不读取选区和修复数据。
 function renderComparison(){
@@ -469,7 +526,7 @@ function copyNotice(message){
 async function copyOutput(standard){
     const blob=standard?pair?.standard:current
     if(!blob || busy) return
-    const label=standard?'全图混淆图':pair?'预览图':'还原结果'
+    const label=standard?'全图混淆图':pair?'预览图':'处理结果'
     const needsFile=!standard && pair && !!saved
     try{
         if(!navigator.clipboard?.write || !window.ClipboardItem) throw Error('clipboard unavailable')
@@ -489,21 +546,21 @@ async function copyOutput(standard){
 }
 el('copy-standard').onclick=()=>copyOutput(true)
 el('copy-save').onclick=()=>copyOutput(false)
-function savePair(standard){
+function saveOutput(standard){
+    const blob=standard?pair?.standard:current
+    if(!blob || !result) return
+    const name=original.name || '图片'
+    const dot=name.lastIndexOf('.')
+    const base=dot>0?name.slice(0,dot):name
+    const suffix=standard?'标准混淆':pair?'预览':lastStep==='encrypt'?'混淆':'解混淆'
     const link=document.createElement('a')
-    link.href=URL.createObjectURL(standard?pair.standard:current)
-    link.download=(original.name||'图片').replace(/\.[^.]+$/,'')+(standard?'_标准混淆.png':'_预览.png')
+    link.href=URL.createObjectURL(blob)
+    link.download=base+'_'+suffix+(blob.type==='image/png'?'.png':'.jpg')
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
-el('standard').onclick=()=>savePair(true)
-el('save').onclick=()=>{
-    if(pair) return savePair(false)
-    const link=document.createElement('a')
-    link.href=img.src
-    link.download=result ? (saved?'局部混淆':'处理结果')+(current.type==='image/png'?'.png':'.jpg') : original.name || '图片'
-    link.click()
-}
+el('standard').onclick=()=>saveOutput(true)
+el('save').onclick=()=>saveOutput(false)
 const settingsKey='tomato.preferences.v1'
 const controls=['mode','effect','engine','strength','size','fade']
 function remember(){
@@ -555,7 +612,7 @@ const viewer=el('viewer'), zoomArea=el('zoom-area'), large=el('large')
 function showLarge(target){
     if(busy || viewer.open || !current) return
     const caption=target.closest('figure')?.querySelector('figcaption')
-    el('viewer-name').textContent=caption?.textContent || (target===img?el('right-title').textContent:pair?'全图混淆':result?'解混淆前':'上传原图')
+    el('viewer-name').textContent=caption?.textContent || (target===img?el('right-title').textContent:pair?'全图混淆':result?'处理前':'上传原图')
     large.width=target.naturalWidth||target.width
     large.height=target.naturalHeight||target.height
     large.style.setProperty('--image-ratio',large.width/large.height)
@@ -679,6 +736,7 @@ function selection(w,h){
     const info={v:1,w,h,outside:mode.value==='outside',polys:regions()}
     if(faceMode() && faces.length){
         info.v=3
+        info.faceScale=Number(size.value)
         info.fade=Number(el('fade').value)
     }
     return info
